@@ -163,6 +163,15 @@ namespace Xiaoqi.Mode
                 yield return null;
             }
             int oldRate=Time.captureFramerate; Time.captureFramerate=30;
+            // Keep A/B camera framing and spring simulation at the same avatar size.
+            // This review player exits after capture and never writes the preference.
+            var avatar=a.GetComponentInParent<AvatarAnimatorController>();
+            float reviewScale=1;
+            if(float.TryParse(Environment.GetEnvironmentVariable("XQ_HEM_REVIEW_SCALE"),
+                System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,
+                out float requestedScale) && requestedScale>=.3f && requestedScale<=2) reviewScale=requestedScale;
+            if(avatar)avatar.transform.localScale=Vector3.one*reviewScale;
+            bool dense=Environment.GetEnvironmentVariable("XQ_HEM_REVIEW_DENSE")=="1";
             var window=a.GetComponentInChildren<AvatarWindowHandler>(true);
             if(!window)window=a.GetComponentInParent<AvatarWindowHandler>();
             if(window)window.enabled=false;
@@ -178,6 +187,7 @@ namespace Xiaoqi.Mode
             var mesh=new Mesh();
             var rest=top.sharedMesh.vertices;
             var log=new StringBuilder("frame,clip,hem_bones,max_local_rotation_deg\n");
+            var axes=new StringBuilder("frame,down_x,down_y,down_z,clip_time\n");
             for(int f=0;f<120;f++)
             {
                 if(f==6)a.SetBool("isDragging",true);
@@ -189,12 +199,15 @@ namespace Xiaoqi.Mode
                 var clip=a.GetCurrentAnimatorClipInfo(0);
                 log.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,"{0},{1},{2},{3:F3}\n",
                     f,clip.Length>0?clip[0].clip.name:"",hem.Length,angle);
-                if(f%8==0 || f==119)
+                if(dense || f%8==0 || f==119)
                 {
                     if(body)
                     {
                         var frame=hip.localToWorldMatrix*top.sharedMesh.bindposes[hipIndex];
                         var basis=frame.inverse;
+                        var down=basis.MultiplyVector(Vector3.down).normalized;
+                        axes.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,"{0},{1:R},{2:R},{3:R},{4:R}\n",
+                            f,down.x,down.y,down.z,a.GetCurrentAnimatorStateInfo(0).normalizedTime);
                         top.BakeMesh(mesh);Dump(dir,"live"+f+"-top",top,mesh,basis);
                         var posed=mesh.vertices;
                         Vector3 centre=Vector3.zero;int samples=0;
@@ -211,6 +224,13 @@ namespace Xiaoqi.Mode
                         var previous=RenderTexture.active;camera.Render();RenderTexture.active=target;
                         pixels.ReadPixels(new Rect(0,0,420,330),0,0);pixels.Apply();RenderTexture.active=previous;
                         File.WriteAllBytes(Path.Combine(dir,"live"+f+".png"),pixels.EncodeToPNG());
+                        camera.usePhysicalProperties=false;camera.lensShift=Vector2.zero;
+                        camera.ResetProjectionMatrix();camera.ResetWorldToCameraMatrix();
+                        camera.orthographicSize=.128f*unit;
+                        camera.transform.position=centre+Quaternion.AngleAxis(85,Vector3.up)*direction*unit;
+                        camera.transform.LookAt(centre);camera.Render();RenderTexture.active=target;
+                        pixels.ReadPixels(new Rect(0,0,420,330),0,0);pixels.Apply();RenderTexture.active=previous;
+                        File.WriteAllBytes(Path.Combine(dir,"side-live"+f+".png"),pixels.EncodeToPNG());
                         body.BakeMesh(mesh); Dump(dir,"live"+f+"-body",body,mesh,basis);
                     }
                 }
@@ -218,6 +238,7 @@ namespace Xiaoqi.Mode
             UnityEngine.Object.Destroy(mesh);UnityEngine.Object.Destroy(pixels);
             UnityEngine.Object.Destroy(camera.gameObject);UnityEngine.Object.Destroy(target);
             File.WriteAllText(Path.Combine(dir,"motion.csv"),log.ToString());
+            File.WriteAllText(Path.Combine(dir,"gravity.csv"),axes.ToString());
             Time.captureFramerate=oldRate;
         }
 
