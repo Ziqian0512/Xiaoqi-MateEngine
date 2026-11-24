@@ -12,6 +12,7 @@ namespace Xiaoqi.Spike
         private readonly Transform hips, left, leftKnee, right, rightKnee;
         private readonly Vector3 down, front;
         private readonly Transform gravityGuide;
+        private readonly XqB17SeatContact frontContact;
         private readonly Vector3 tie;
         private readonly List<Key> descent = new List<Key>(), rise = new List<Key>(), tail = new List<Key>();
         private readonly float[] desired, applied;
@@ -82,6 +83,9 @@ namespace Xiaoqi.Spike
             }
             foreach (var list in new[] { descent, rise, tail }) list.Sort((x,y) => x.at.CompareTo(y.at));
             r.updateWhenOffscreen = true;
+            var surface = Array.Find(a.GetComponentsInChildren<SkinnedMeshRenderer>(true), b => b.name=="ALBodyM");
+            if (surface && left && leftKnee && r.sharedMesh.isReadable && surface.sharedMesh.isReadable)
+                frontContact = new XqB17SeatContact(r,surface,Vector3.Distance(left.position,leftKnee.position)/.295f);
         }
 
         private float Angle(Transform thigh, Transform knee)
@@ -171,6 +175,9 @@ namespace Xiaoqi.Spike
                 if (Mathf.Abs(applied[i]-desired[i]) < .08f) applied[i]=desired[i];
                 cloth.SetBlendShapeWeight(i,applied[i]);
             }
+            var heading=Vector3.ProjectOnPlane(hips.TransformDirection(front),Vector3.up);
+            if (heading.sqrMagnitude>.00001f)
+                frontContact?.Apply(seated,(l+r)*.5f,applied,hips.position,heading.normalized,dt);
         }
     }
 }
