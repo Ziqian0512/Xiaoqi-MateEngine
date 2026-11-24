@@ -56,6 +56,18 @@ namespace Xiaoqi.Mode
             var target=new RenderTexture(420,330,24); camera.targetTexture=target;camera.aspect=420f/330;
             var tex=new Texture2D(420,330,TextureFormat.RGB24,false);
             var log=new StringBuilder("pose,front,back,right,left\n");
+            var skins=Array.FindAll(a.GetComponentsInChildren<SkinnedMeshRenderer>(),r=>r.enabled && r.sharedMesh);
+            var snapshots=new Mesh[skins.Length];
+            for(int i=0;i<skins.Length;i++)
+            {
+                var obj=new GameObject("Pose snapshot");
+                obj.layer=skins[i].gameObject.layer;
+                obj.transform.SetParent(skins[i].transform,false);
+                snapshots[i]=new Mesh();
+                obj.AddComponent<MeshFilter>().sharedMesh=snapshots[i];
+                obj.AddComponent<MeshRenderer>().sharedMaterials=skins[i].sharedMaterials;
+                skins[i].enabled=false;
+            }
             foreach(string pose in new[]{"neutral","bend","side"})
             {
                 spine.localRotation=neutral;chest.localRotation=rib;
@@ -66,6 +78,9 @@ namespace Xiaoqi.Mode
                     chest.rotation=Quaternion.AngleAxis(pose=="side"?10:13,axis)*chest.rotation;
                 }
                 if(driver)driver.Evaluate(1);
+                // Unity's renderer can reuse its skinned buffer for several camera renders
+                // in one frame. Bake the actual posed vertices for each controlled pose.
+                for(int i=0;i<skins.Length;i++) skins[i].BakeMesh(snapshots[i]);
                 var centre=basis.MultiplyPoint3x4(new Vector3(0,.854f,0));
                 camera.transform.position=centre+Quaternion.AngleAxis(pose=="bend"?54:15,Vector3.up)*Vector3.forward*scale;
                 camera.transform.LookAt(centre); camera.Render();
