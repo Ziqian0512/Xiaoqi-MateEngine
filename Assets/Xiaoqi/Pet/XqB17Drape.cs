@@ -11,6 +11,8 @@ namespace Xiaoqi.Spike
         private readonly SkinnedMeshRenderer cloth;
         private readonly Transform hips, left, leftKnee, right, rightKnee;
         private readonly Vector3 down, front;
+        private readonly Transform gravityGuide;
+        private readonly Vector3 tie;
         private readonly List<Key> descent = new List<Key>(), rise = new List<Key>(), tail = new List<Key>();
         private readonly float[] desired, applied;
         private bool rising, wasSeated, leavingSeat;
@@ -48,6 +50,28 @@ namespace Xiaoqi.Spike
             rightKnee = a.GetBoneTransform(HumanBodyBones.RightLowerLeg);
             var index = Array.IndexOf(r.bones, hips);
             var bind = r.sharedMesh.bindposes[index];
+            gravityGuide=Array.Find(r.bones,b=>b && b.name=="B17_TrainGravity");
+            if(gravityGuide)
+            {
+                var materials=r.sharedMaterials;
+                int buckle=Array.FindIndex(materials,m=>m && m.name.StartsWith("Bow | small champagne button",StringComparison.Ordinal));
+                if(buckle>=0)
+                {
+                    var corners=r.sharedMesh.GetTriangles(buckle);
+                    var vertices=r.sharedMesh.vertices;
+                    Vector3 sum=Vector3.zero;
+                    foreach(int corner in corners) sum+=vertices[corner];
+                    tie=bind.MultiplyPoint3x4(sum/Mathf.Max(1,corners.Length));
+                }
+            }
+            foreach(var accessory in a.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if(accessory.name.Contains("Mary Jane"))
+                {
+                    accessory.updateWhenOffscreen=true;
+                    var bounds=accessory.localBounds;
+                    bounds.Expand(2f);
+                    accessory.localBounds=bounds;
+                }
             down = bind.MultiplyVector(Vector3.down).normalized;
             front = bind.MultiplyVector(Vector3.forward).normalized;
             desired = new float[r.sharedMesh.blendShapeCount];
@@ -86,6 +110,15 @@ namespace Xiaoqi.Spike
         internal void Apply(bool seated)
         {
             if (!cloth) return;
+            if(gravityGuide)
+            {
+                var up=hips.TransformDirection(-down).normalized;
+                float tilt=Vector3.Angle(up,Vector3.up);
+                var correct=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(up,Vector3.up),
+                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(8,45,tilt)));
+                var pivot=hips.TransformPoint(tie);
+                gravityGuide.SetPositionAndRotation(pivot+correct*(hips.position-pivot),correct*hips.rotation);
+            }
             float l = Angle(left,leftKnee), r = Angle(right,rightKnee);
             float pitch = Mathf.Max(0, seated ? (l+r)*.5f : Mathf.Min(l,r));
             float dt = Time.deltaTime;
