@@ -57,6 +57,8 @@ namespace Xiaoqi.Mode
             var tex=new Texture2D(420,330,TextureFormat.RGB24,false);
             var log=new StringBuilder("pose,front,back,right,left\n");
             var skins=Array.FindAll(a.GetComponentsInChildren<SkinnedMeshRenderer>(),r=>r.enabled && r.sharedMesh);
+            int blouse=Array.IndexOf(skins,top);
+            var rest=top.sharedMesh.vertices;
             var snapshots=new Mesh[skins.Length];
             for(int i=0;i<skins.Length;i++)
             {
@@ -80,9 +82,26 @@ namespace Xiaoqi.Mode
                 if(driver)driver.Evaluate(1);
                 // Unity's renderer can reuse its skinned buffer for several camera renders
                 // in one frame. Bake the actual posed vertices for each controlled pose.
-                for(int i=0;i<skins.Length;i++) skins[i].BakeMesh(snapshots[i]);
-                var centre=basis.MultiplyPoint3x4(new Vector3(0,.854f,0));
-                camera.transform.position=centre+Quaternion.AngleAxis(pose=="bend"?54:15,Vector3.up)*Vector3.forward*scale;
+                for(int i=0;i<skins.Length;i++)
+                {
+                    skins[i].BakeMesh(snapshots[i]);
+                    snapshots[i].RecalculateBounds();
+                }
+                var points=snapshots[blouse].vertices;
+                var centre=Vector3.zero; int count=0;
+                for(int i=0;i<rest.Length;i++)
+                    if(rest[i].y<.855f && Mathf.Abs(rest[i].x)<.115f)
+                    { centre+=top.transform.TransformPoint(points[i]); count++; }
+                centre/=Mathf.Max(count,1);
+                float span=0;
+                for(int i=0;i<points.Length;i++)
+                    span=Mathf.Max(span,Vector3.Distance(top.transform.TransformPoint(points[i]),centre));
+                float unit=span/.46f;
+                centre+=Vector3.up*.012f*unit;
+                camera.orthographicSize=.115f*unit;
+                camera.nearClipPlane=.005f*unit;camera.farClipPlane=8f*unit;
+                camera.useOcclusionCulling=false;
+                camera.transform.position=centre+Quaternion.AngleAxis(pose=="bend"?54:15,Vector3.up)*Vector3.forward*unit;
                 camera.transform.LookAt(centre); camera.Render();
                 var prev=RenderTexture.active;RenderTexture.active=target;
                 tex.ReadPixels(new Rect(0,0,420,330),0,0);tex.Apply();RenderTexture.active=prev;
