@@ -26,6 +26,7 @@ namespace Xiaoqi.Mode
                 yield return null;
             }
             if(!top) {Application.Quit(3);yield break;}
+            yield return ReviewMotion(dir,a,top);
             yield return new WaitForEndOfFrame();
             // All controlled poses are rendered in a single frame with the native rest
             // transforms reconstructed from the garment bind matrices.
@@ -60,6 +61,7 @@ namespace Xiaoqi.Mode
             int blouse=Array.IndexOf(skins,top);
             var rest=top.sharedMesh.vertices;
             var snapshots=new Mesh[skins.Length];
+            var layers=new MeshRenderer[skins.Length];
             for(int i=0;i<skins.Length;i++)
             {
                 var obj=new GameObject("Pose snapshot");
@@ -67,17 +69,19 @@ namespace Xiaoqi.Mode
                 obj.transform.SetParent(skins[i].transform,false);
                 snapshots[i]=new Mesh();
                 obj.AddComponent<MeshFilter>().sharedMesh=snapshots[i];
-                obj.AddComponent<MeshRenderer>().sharedMaterials=skins[i].sharedMaterials;
+                layers[i]=obj.AddComponent<MeshRenderer>();
+                layers[i].sharedMaterials=skins[i].sharedMaterials;
                 skins[i].enabled=false;
             }
-            foreach(string pose in new[]{"neutral","bend","side"})
+            foreach(string pose in new[]{"neutral","bend","side","recline"})
             {
                 spine.localRotation=neutral;chest.localRotation=rib;
                 Vector3 axis=pose=="side" ? Vector3.forward : Vector3.right;
                 if(pose!="neutral")
                 {
-                    spine.rotation=Quaternion.AngleAxis(pose=="side"?14:19,axis)*spine.rotation;
-                    chest.rotation=Quaternion.AngleAxis(pose=="side"?10:13,axis)*chest.rotation;
+                    float sign=pose=="recline"?-1:1;
+                    spine.rotation=Quaternion.AngleAxis(sign*(pose=="side"?14:19),axis)*spine.rotation;
+                    chest.rotation=Quaternion.AngleAxis(sign*(pose=="side"?10:13),axis)*chest.rotation;
                 }
                 if(driver)driver.Evaluate(1);
                 // Unity's renderer can reuse its skinned buffer for several camera renders
@@ -102,10 +106,25 @@ namespace Xiaoqi.Mode
                 camera.nearClipPlane=.005f*unit;camera.farClipPlane=8f*unit;
                 camera.useOcclusionCulling=false;
                 camera.transform.position=centre+Quaternion.AngleAxis(pose=="bend"?54:15,Vector3.up)*Vector3.forward*unit;
+                if(pose=="recline") camera.transform.position-=Vector3.up*.50f*unit;
                 camera.transform.LookAt(centre); camera.Render();
                 var prev=RenderTexture.active;RenderTexture.active=target;
                 tex.ReadPixels(new Rect(0,0,420,330),0,0);tex.Apply();RenderTexture.active=prev;
                 File.WriteAllBytes(Path.Combine(dir,pose+".png"),tex.EncodeToPNG());
+                for(int i=0;i<skins.Length;i++) layers[i].enabled=i==blouse;
+                camera.Render(); RenderTexture.active=target;
+                tex.ReadPixels(new Rect(0,0,420,330),0,0);tex.Apply(); RenderTexture.active=prev;
+                File.WriteAllBytes(Path.Combine(dir,pose+"-cloth.png"),tex.EncodeToPNG());
+                int body=Array.FindIndex(skins,r=>r.name=="ALBodyM");
+                if(body>=0)
+                {
+                    layers[body].enabled=true; camera.Render(); RenderTexture.active=target;
+                    tex.ReadPixels(new Rect(0,0,420,330),0,0); tex.Apply(); RenderTexture.active=prev;
+                    File.WriteAllBytes(Path.Combine(dir,pose+"-pair.png"),tex.EncodeToPNG());
+                    Dump(dir,pose+"-body",skins[body],snapshots[body],basis.inverse);
+                    Dump(dir,pose+"-top",top,snapshots[blouse],basis.inverse);
+                }
+                foreach(var layer in layers) layer.enabled=true;
                 log.Append(pose);
                 foreach(string n in new[]{"Front","Back","Right","Left"})
                 {
@@ -118,6 +137,90 @@ namespace Xiaoqi.Mode
             Debug.Log("XQ_JK_HEM review complete driver="+(driver!=null));
             Application.Quit();
         }
+        private static void Dump(string dir,string label,SkinnedMeshRenderer r,Mesh m,Matrix4x4 frame)
+        {
+            var vertices=m.vertices;
+            var transform=frame*r.transform.localToWorldMatrix;
+            using(var writer=new BinaryWriter(File.Create(Path.Combine(dir,label+".bin"))))
+                foreach(var vertex in vertices)
+                {
+                    var p=transform.MultiplyPoint3x4(vertex);
+                    writer.Write(p.x);writer.Write(p.y);writer.Write(p.z);
+                }
+            using(var writer=new BinaryWriter(File.Create(Path.Combine(dir,label+"-faces.bin"))))
+                foreach(int i in m.triangles)writer.Write(i);
+            using(var writer=new BinaryWriter(File.Create(Path.Combine(dir,label+"-rest.bin"))))
+                foreach(var p in r.sharedMesh.vertices){writer.Write(p.x);writer.Write(p.y);writer.Write(p.z);}
+        }
+
+        private static IEnumerator ReviewMotion(string dir,Animator a,SkinnedMeshRenderer top)
+        {
+            float deadline=Time.realtimeSinceStartup+40;
+            while(Time.realtimeSinceStartup<deadline)
+            {
+                var initial=a.GetCurrentAnimatorClipInfo(0);
+                if(initial.Length>0 && initial[0].clip && !initial[0].clip.name.Contains("INTRO")) break;
+                yield return null;
+            }
+            int oldRate=Time.captureFramerate; Time.captureFramerate=30;
+            var window=a.GetComponentInChildren<AvatarWindowHandler>(true);
+            if(!window)window=a.GetComponentInParent<AvatarWindowHandler>();
+            if(window)window.enabled=false;
+            var hem=Array.FindAll(top.bones,t=>t && t.name.StartsWith("JK_Drape_"));
+            var body=Array.Find(a.GetComponentsInChildren<SkinnedMeshRenderer>(),s=>s.name=="ALBodyM");
+            var camera=new GameObject("Recorded motion inspection").AddComponent<Camera>();
+            camera.CopyFrom(Camera.main);camera.enabled=false;camera.orthographic=true;
+            camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.30f,.31f,.36f);
+            var target=new RenderTexture(420,330,24);camera.targetTexture=target;camera.aspect=420f/330;
+            var pixels=new Texture2D(420,330,TextureFormat.RGB24,false);
+            var hip=a.GetBoneTransform(HumanBodyBones.Hips);
+            int hipIndex=Array.IndexOf(top.bones,hip);
+            var mesh=new Mesh();
+            var rest=top.sharedMesh.vertices;
+            var log=new StringBuilder("frame,clip,hem_bones,max_local_rotation_deg\n");
+            for(int f=0;f<120;f++)
+            {
+                if(f==6)a.SetBool("isDragging",true);
+                if(f==12){a.SetFloat("WindowSitIndex",1);a.SetBool("isTaskbarSit",false);a.SetBool("isWindowSit",true);a.SetBool("isDragging",false);}
+                if(f==72)a.SetBool("isWindowSit",false);
+                yield return new WaitForEndOfFrame();
+                float angle=0;
+                foreach(var t in hem)angle=Mathf.Max(angle,Quaternion.Angle(Quaternion.identity,t.localRotation));
+                var clip=a.GetCurrentAnimatorClipInfo(0);
+                log.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,"{0},{1},{2},{3:F3}\n",
+                    f,clip.Length>0?clip[0].clip.name:"",hem.Length,angle);
+                if(f%8==0 || f==119)
+                {
+                    if(body)
+                    {
+                        var frame=hip.localToWorldMatrix*top.sharedMesh.bindposes[hipIndex];
+                        var basis=frame.inverse;
+                        top.BakeMesh(mesh);Dump(dir,"live"+f+"-top",top,mesh,basis);
+                        var posed=mesh.vertices;
+                        Vector3 centre=Vector3.zero;int samples=0;
+                        for(int v=0;v<rest.Length;v++)
+                            if(rest[v].y<.875f && Mathf.Abs(rest[v].x)<.115f)
+                            {centre+=top.transform.TransformPoint(posed[v]);samples++;}
+                        centre/=Mathf.Max(1,samples);
+                        float unit=frame.MultiplyVector(Vector3.up).magnitude;
+                        camera.orthographicSize=.15f*unit;
+                        camera.nearClipPlane=.005f*unit;camera.farClipPlane=5*unit;
+                        var direction=Vector3.ProjectOnPlane(frame.MultiplyVector(Vector3.forward),Vector3.up).normalized;
+                        camera.transform.position=centre+(Quaternion.AngleAxis(26,Vector3.up)*direction-.18f*Vector3.up)*unit;
+                        camera.transform.LookAt(centre);
+                        var previous=RenderTexture.active;camera.Render();RenderTexture.active=target;
+                        pixels.ReadPixels(new Rect(0,0,420,330),0,0);pixels.Apply();RenderTexture.active=previous;
+                        File.WriteAllBytes(Path.Combine(dir,"live"+f+".png"),pixels.EncodeToPNG());
+                        body.BakeMesh(mesh); Dump(dir,"live"+f+"-body",body,mesh,basis);
+                    }
+                }
+            }
+            UnityEngine.Object.Destroy(mesh);UnityEngine.Object.Destroy(pixels);
+            UnityEngine.Object.Destroy(camera.gameObject);UnityEngine.Object.Destroy(target);
+            File.WriteAllText(Path.Combine(dir,"motion.csv"),log.ToString());
+            Time.captureFramerate=oldRate;
+        }
+
         private static int Depth(Transform t)
         {
             int d=0;while(t){d++;t=t.parent;}return d;
