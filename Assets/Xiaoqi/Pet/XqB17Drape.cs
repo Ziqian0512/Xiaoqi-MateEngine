@@ -68,9 +68,6 @@ namespace Xiaoqi.Spike
                 if(accessory.name.Contains("Mary Jane"))
                 {
                     accessory.updateWhenOffscreen=true;
-                    var bounds=accessory.localBounds;
-                    bounds.Expand(2f);
-                    accessory.localBounds=bounds;
                 }
             down = bind.MultiplyVector(Vector3.down).normalized;
             front = bind.MultiplyVector(Vector3.forward).normalized;
