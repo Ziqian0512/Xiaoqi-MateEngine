@@ -1,12 +1,12 @@
 # Xiaoqi-MateEngine (`xiaoqi/p2-agy4`) 多 Agent 协作状态板
 
-> 最后更新：2026-11-20
+> 最后更新：2026-12-03
 > 仓库：`https://github.com/Ziqian0512/Xiaoqi-MateEngine.git`
 > 协作主开发分支：**`xiaoqi/p2-agy4`**（对应本地 `E:\dsh-pet-projects\Xiaoqi-ME-p2`）
 
 ---
 
-> 最新桌宠三条对话与统一设置以第 11 节为准；近景第七稿布局沿用第 10 节，下文保留阶段记录。
+> 本机日用模型与回退登记见第 12 节；桌宠三条对话与统一设置的历史交付见第 11 节，近景第七稿布局见第 10 节。旧构建哈希不代表当前日用包。
 
 ## 1. 已完成（Current State，2026-11-19 获批 V4 落地）
 - 三形态沿用成熟的模式切换、现有 3D 模型与表情链路；新增统一的柔白紫烘焙材质 `XqMoonSurface`。桌宠气泡/胶囊同步材质，近景与工作台采用获批布局。没有启用原生桌面背景模糊。
@@ -134,3 +134,28 @@
 - 连接诊断分别展示状态、对话、识别、声音播放的真实验证记录；连接测试只 GET 并校验状态接口。令牌用密码掩码，不在报告输出。打开控制台只在明确点击时访问既有 `/p/set`，不启动老板项目。保留用户连接、音量、勿扰和隐私值。- 最终构建 `XqCompanionBuild.VerifyAndBuild -> XiaoqiBuild.Win64` 退出 0，日志 `E:/dsh-pet-projects/logs/pet-care-delivery-20261120.log`；7 项用量解析、36 项消息/去重/概率/组合键检查通过。原生窗口 57 项检查通过：三态往返、三条顺序及描边、换行无省略、八秒清空、700 字完整内容及滚到底部、四组设置导航、关于返回、所有高级项滚动与页脚隔离。实际视口 1905×1080；1366×768 为原生离屏近景布局复验，不冒充更改显示器分辨率。
 - 补查修复无默认控件主题时 ScrollView 视口不受约束的问题：只对无圆角矩形 viewport 裁剪；高级内容不会漏出面板，超长回复不被压缩成不可滚动标签。700 字消息滚动范围 676px，底部偏移 674px；显示高级页底部偏移 94px，可触达末项。原生输出在 `E:/dsh-pet-projects/design-previews/2026-11-20/pet-care-release/runtime-delivery/`；不含私人文案和密钥的摘要在 `Assets/Xiaoqi/Editor/PetCompanion/care-verification.json`。已有 localization / SteamDRM 警告未扩展处理；物理快捷键、真人麦克风准确率与多屏鼠标手感仍需体验。
 - 已 robocopy 同步 `Xiaoqi-Tonight/Xiaoqi`，退出码 3。Build / Tonight 的 Assembly-CSharp.dll SHA256 同为 `3A965F5D51501E1ABA257137A7AE567399C946D7C9EA6FEC4175A38CAC436F7E`；个人配置同步前后 SHA256 同为 `F8232DBCC72935113836C6BBF8D83D5DC1E9DC4CBCBEEB54EFF9D4AB6D655D86`，没有关闭原勿扰或改动音量、连接。正常入口仍为 `7-close-companion.cmd`，已运行时从人物右下按钮切换形态。
+## 12. Kirameki 原裙版日用模型登记（2026-12-03）
+
+本节接收衣装主线已确认、已实装的版本并做文件、配置及既有启动日志核对；本次只更新客户端记录，没有重新构建、安装、切换模型、运行回退或部署服务器。进一步衣装修改仍由衣装本体对话负责。
+
+### 现用模型与来源
+
+- 日用模型：[Xiaoqi-Kirameki-original-skirt.vrm](E:/dsh-pet-projects/Xiaoqi-Tonight/Xiaoqi/XiaoqiData/Xiaoqi-Kirameki-original-skirt.vrm)。现场读取 `Xiaoqi-Tonight/Xiaoqi/xiaoqi_config.json` 的 `model_path`，确认指向这个文件；未复制或展示配置中的连接令牌。
+- 素材库来源：[原裙恢复记录](E:/dsh-pet-projects/xiaoqi-wardrobe-kb/assets/source-library/shinano-kirameki-tail-review/frill-beret/skirt-and-loafers-review/original-skirt-restore/README.md)，归档 VRM 与日用文件 SHA-256 均为 `6cdd794fad173f69dc34b63ba343affbd9c585f40b77f0694d997947ed1a58fd`。
+- 素材库本地提交：`ce864bb1c55869d4c39585b40c209b0adaf02ea0`。此为衣装产物提交，不是客户端程序构建号；本机已核对该提交存在。素材库未配置 origin，本条不声称已经推送远端。
+- 衣装主线确认的范围：恢复第一次改裙摆前的蓝白发版裙片、金色横扣与裙侧流苏，内搭及左右吊带为原版；保留帽冠等比放大 10%、朝中线内收 12 毫米、抬高 5 毫米的斜戴适配，以及乐福鞋内脚背和丝袜修正。帽冠依据见[适配记录](E:/dsh-pet-projects/xiaoqi-wardrobe-kb/assets/source-library/shinano-kirameki-tail-review/frill-beret/skirt-and-loafers-review/hat-clasp-fit/README.md)。衣装数据核对见[网格验证](E:/dsh-pet-projects/xiaoqi-wardrobe-kb/assets/source-library/shinano-kirameki-tail-review/frill-beret/skirt-and-loafers-review/original-skirt-restore/mesh-verification.json)，不沿用中间裙版的防穿模结论。
+
+### 加载证据与程序边界
+
+- [已有安装启动日志](E:/dsh-pet-projects/.wardrobe-kirameki-original-skirt/desktop-install/desktop-Install.log) 同时记录本轮模型的 `XIAOQI_SYSTEMS ready`、`XQ_MODEL startup ready`、`XQ_HOST ... animator=True proxy=True` 和 `XQ_IDLE bound ... cur=0 pool=10`，支持普通 VRM 加载与原生待机控制器绑定已成功的交接结论。本次没有重新启动客户端或独立复验坐姿、唇形。
+- 本轮读取日志时 SHA-256 为 `ae78edc0d300f13b386bbd1f087ab4275e264d7ffac9436327a30b00e3fa52bd`。脚本再次安装可能重写日志，追溯时需核对模型名和记录时间。
+- 现场日用 `Xiaoqi_Data/Managed/Assembly-CSharp.dll` SHA-256 为 `21dc0da0c1f63fa89f4ef509c29f50504562c3e80cb8661c87bda2872fed3c4a`；仅记录当前磁盘程序，不将它归因为本次构建或旧 `4a2c50b` 包。沿用普通 VRM 和原生桌宠动作。
+- 已知限制：高抬腿原生坐姿仍有原裙的局部穿腿；恢复原网格与权重不等于解决这项问题。衣装调整继续留在本体对话。
+
+### 保留与回退
+
+- 回退入口：[Restore Previous Kirameki.cmd](<E:/dsh-pet-projects/.wardrobe-kirameki-original-skirt/desktop-install/Restore Previous Kirameki.cmd>)。已核对文件存在并调用同目录 `Launch Xiaoqi.ps1 -Mode Restore`；本次未执行。
+- 前一版 `Xiaoqi-Kirameki-hat-and-loafers.vrm` 仍在日用 `XiaoqiData` 中，SHA-256 为 `03e68bf8e2061ac40037c6129f86ce3ee9f45fd740661104b210525656d81faa`，与回退脚本要求一致。
+- 切换前配置快照 `E:/dsh-pet-projects/.wardrobe-kirameki-original-skirt/desktop-install/xiaoqi_config.before-install.json` 已保留，快照 `model_path` 指向上述前一版。已阅读恢复逻辑：从快照取回模型路径，仅替换当前配置的 `model_path`，保留当前其他设置，不将整份旧配置覆盖回来。
+
+Git 登记范围仅本状态板；不包含工作树中其他任务未提交的模型菜单、衣装驱动或 Unity 自动改写文件。Windows 本机构建/安装：本次均无；线上部署：无。后续以日用文件、配置和实际加载记录为准，不以历史模型数量或旧构建哈希推断当前状态。
