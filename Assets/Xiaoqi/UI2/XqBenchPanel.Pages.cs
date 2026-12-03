@@ -85,6 +85,7 @@ namespace Xiaoqi.UI2
         void SelectPage(int p)
         {
             if (p < 0 || p > 5) return;
+            if(XqSettingsPanel.OpenNow&&XqSettingsPanel.Embedded)XqSettingsPanel.CloseIfOpen();
             if (p == _page) { if (_bd != null) _bd.Refresh(); return; }
             _page = p; _pgOff = (p == 1) ? -1 : 0; _pgFade = 0f; _selMem = -1;
             Debug.Log("XQ_BENCH page=" + p + " " + PageName[p]);

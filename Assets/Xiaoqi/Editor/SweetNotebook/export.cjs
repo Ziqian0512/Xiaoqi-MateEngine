@@ -1,4 +1,4 @@
-const fs=require('fs'),path=require('path');const {chromium}=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));
+const fs=require('fs'),path=require('path');const {chromium}=require(process.env.XQ_NODE_MODULES?path.join(process.env.XQ_NODE_MODULES,'playwright'):'playwright');
 const source=path.join(__dirname,'Source/').replace(/\\/g,'/');const output=path.resolve(__dirname,'../../Resources/SweetNotebook')+'/';
 const configs=[
  {id:'now',file:'preview.html',labels:{clock:'.now-clock strong',date:'.now-clock small',quoteTitle:'.now-letter h2',quote:'.now-letter .textnote',mood:'.mood-slip p',song:'.song',play:'.music .play',prevLabel:'.music button[aria-label=上一首]',nextLabel:'.music button[aria-label=下一首]'},sprites:{chibi:'.mood-slip .chibi'},targets:{letter:'.now-letter',chibi:'.mood-slip .chibi',prev:'.music button[aria-label="上一首"]',play:'.music .play',next:'.music button[aria-label="下一首"]',player:'.song'}},

@@ -77,6 +77,7 @@ namespace Xiaoqi.Mode
 
         private IEnumerator Transition(XqView from, XqView to)
         {
+            Xiaoqi.UI2.XqSettingsPanel.CloseIfOpen();
             Busy = true;
             Debug.Log("XQ_MODE " + from + " -> " + to);
             XqEventSink.Report("view", to.ToString().ToLowerInvariant());

@@ -347,6 +347,7 @@ namespace Xiaoqi.Mode
             h.YOffset = c.close_yoffset;
             if (!_active)
             {
+                XqExpandedWindow.Begin();
                 _active = true;
                 _enterAt = Time.unscaledTime;
                 _loggedSettledEyes = false;
@@ -395,6 +396,7 @@ namespace Xiaoqi.Mode
             if (h == null) { _active = false; return false; }
             if (_active)
             {
+                XqExpandedWindow.Suspend();
                 ResetTilt(h.avatarAnimator);
                 if (h.avatarAnimator != null && _hasSavedPos)
                     h.avatarAnimator.transform.position = _savedAvatarPos + new Vector3(_xShift, 0f, 0f);
@@ -412,6 +414,7 @@ namespace Xiaoqi.Mode
         public static IEnumerator Settle()
         {
             yield return new WaitForSecondsRealtime(SettleSec);
+            if(!_active)XqExpandedWindow.Restore();
             var h = Handler();
             if (!_active && h != null && h.avatarAnimator != null)
             {

@@ -31,10 +31,12 @@ namespace Xiaoqi.UI2
 
         static IntPtr Hwnd()
         {
+            if(Application.platform==RuntimePlatform.WindowsPlayer)return Xiaoqi.Mode.XqExpandedWindow.OwnWindow;
             if (_hwnd == IntPtr.Zero) _hwnd = FindWindowW("UnityWndClass", "小祈");
             if (_hwnd == IntPtr.Zero) _hwnd = FindWindowW("UnityWndClass", null);
             return _hwnd;
         }
+        public static void Invalidate(){_hasWork=false;_workFrame=-100;_scaleAt=-10;}
 
         static bool Mon(Vector2 screenPt, out WMONINFO mi, out WRECT wr, out IntPtr hm)
         {

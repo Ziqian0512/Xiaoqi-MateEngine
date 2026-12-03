@@ -201,6 +201,7 @@ namespace Xiaoqi.UI2
         // ---------------- 显示 / 隐藏 ----------------
         void ShowSelf()
         {
+            _sx=_sy=-1f;
             EnsureBuilt();
             if (_host == null) return;
             _shown = true; _exitT = -1f; _t = 0f; _bdrag = false; _toastT = -1f; _pressedEl = null;
@@ -219,6 +220,7 @@ namespace Xiaoqi.UI2
         void HideSelf()
         {
             if (!_shown) return;
+            XqSettingsPanel.CloseIfOpen();
             _shown = false; _bdrag = false; _pressedEl = null;
             XqCloseCamera.SetBenchViewportBottom(0f);
             PageHide();
@@ -647,7 +649,7 @@ namespace Xiaoqi.UI2
         }
         void PollSelf()
         {
-            if(XqSettingsPanel.OpenNow||XqSettingsPanel.Swallow){_approvedArm=null;_bdrag=false;return;}
+            if((XqSettingsPanel.OpenNow&&(!XqSettingsPanel.Embedded||XqSettingsPanel.OverNow))||XqSettingsPanel.Swallow){_approvedArm=null;_bdrag=false;return;}
             if (_host == null || _host.panel == null || _exitT >= 0f) return;
             var modal = _panel.Q("xq-photo-modal");
             if (modal != null)
@@ -669,7 +671,7 @@ namespace Xiaoqi.UI2
                 _approvedArmAt = Input.mousePosition;
                 _approvedArm = ApprovedAction(out _approvedArmEl);
                 if (_approvedArm != null) PressVisual(_approvedArmEl);
-                else if (OverEl(_rail) || OverEl(_header))
+                else if (OverEl(_stage))
                 {
                     _bdrag = true; _bdragMoved = false;
                     float h = Mathf.Max(1f, Screen.height);
@@ -685,9 +687,7 @@ namespace Xiaoqi.UI2
                 if ((pointer - _bdragMouse).magnitude * h > 4f) _bdragMoved = true;
                 if (_bdragMoved)
                 {
-                    _sx = _bdragStage.x + pointer.x - _bdragMouse.x; _sy = _bdragStage.y + pointer.y - _bdragMouse.y;
-                    float w0, h0; MonitorDims(out w0, out h0); var geometry = GeoOf(w0, h0);
-                    _sx = geometry.stageL; _sy = geometry.stageT; ApplyStagePos();
+                    MoveStage(_bdragStage+pointer-_bdragMouse);
                 }
             }
             if (up)
@@ -700,6 +700,18 @@ namespace Xiaoqi.UI2
                 { try { action(); } catch (Exception e) { Debug.LogWarning("XQ_BENCH click: " + e.Message); } }
             }
         }
+
+        void MoveStage(Vector2 position)
+        {
+            _sx=position.x;_sy=position.y;float w,h;MonitorDims(out w,out h);var geometry=GeoOf(w,h);_sx=geometry.stageL;_sy=geometry.stageT;ApplyStagePos();
+        }
+        internal static bool SettingsRegion(out VisualElement parent,out Rect area)
+        {
+            parent=_i?._stage;area=default(Rect);if(_i==null||parent==null||!_i._shown)return false;
+            float s=_i.S;area=new Rect(110*s,96*s,1310*s,682*s);return true;
+        }
+        internal static Rect ReviewStage()=>_i?._stage?.worldBound??default(Rect);
+        internal static void ReviewDrag(Vector2 pixels){if(_i==null)return;float w,h;MonitorDims(out w,out h);var g=GeoOf(w,h);_i.MoveStage(new Vector2(g.stageL,g.stageT)+pixels/h);}
 
         // ---------------- 辅助 ----------------
         static void Abs(VisualElement el, float l, float t, float w, float h)

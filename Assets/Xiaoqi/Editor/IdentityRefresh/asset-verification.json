@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "checks": 17,
+  "assets": [
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/inori-frame.png",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/journal-writing.png",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/memory-album.png",
+      "dimensions": [
+        1122,
+        1402
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/memory-album.png",
+      "dimensions": [
+        1122,
+        1402
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-ivory.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-ivory.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-wink.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-wink.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-heart.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-heart.png",
+      "dimensions": [
+        1393,
+        1129
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/CloseCompanion/chibi-sit.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/inori-coffee.png",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/XqMusicCover.png",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "transparent": true
+    },
+    {
+      "asset": "now-surface.png",
+      "dimensions": [
+        2880,
+        1620
+      ]
+    },
+    {
+      "asset": "journal-surface.png",
+      "dimensions": [
+        2880,
+        1620
+      ]
+    },
+    {
+      "asset": "memory-surface.png",
+      "dimensions": [
+        2880,
+        1620
+      ]
+    }
+  ]
+}

@@ -10,13 +10,16 @@ using Xiaoqi.Host;
 namespace Xiaoqi.UI2
 {
     // One opaque, shared settings surface. No nested legacy glass windows.
-    public static class XqSettingsPanel
+    public static partial class XqSettingsPanel
     {
         public static string[] PageNames => new[]{"相处习惯","语音与消息","桌面显示","更多与维护"};
         public const float CardW=576;
         static VisualElement _host,_card,_side,_header,_footer;
         static ScrollView _body;
         static Label _title,_subtitle,_diagnostics,_voiceRule;
+        static Image _pagePortrait;
+        static Label _pageCaption;
+        static VisualElement _pageBackground;
         static readonly Dictionary<VisualElement,Action> Actions=new Dictionary<VisualElement,Action>();
         sealed class Drag { public VisualElement element; public Action<float> apply; public Action save; }
         static readonly List<Drag> Drags=new List<Drag>();
@@ -30,6 +33,7 @@ namespace Xiaoqi.UI2
         static readonly Color Ink=new Color(.27f,.23f,.34f),Muted=new Color(.57f,.52f,.62f),Accent=new Color(.52f,.44f,.69f),Line=new Color(.90f,.87f,.93f);
         static XiaoqiConfig Cfg => XiaoqiRuntime.Config;
         public static bool OpenNow {get;private set;}
+        public static bool Embedded {get;private set;}
         public static bool CascadeShown => false;
         public static bool OverNow => OpenNow&&_card?.panel!=null&&_card.worldBound.Contains(XqPanelXf.FromScreen(_card.panel,Input.mousePosition));
         public static bool Swallow
@@ -46,6 +50,9 @@ namespace Xiaoqi.UI2
         {
             if(Cfg==null)return;
             if(_host==null&&!Build())return;
+            Embedded=Xiaoqi.Mode.XqMode.Current==Xiaoqi.Mode.XqView.Bench&&XqBenchPanel.IsShown;
+            if(Embedded&&XqBenchPanel.SettingsRegion(out var parent,out var region))parent.Add(_host);
+            else {Embedded=false;XqClosePanel.PickDoc().rootVisualElement.Add(_host);}
             XqGlassMenu.CloseCurrent("settings");XiaoqiAbout.Hide();
             _page=page;_sub="";_advanced=false;OpenNow=true;_openFrame=Time.frameCount;_host.style.display=DisplayStyle.Flex;_host.BringToFront();Render();Place();
         }
@@ -55,11 +62,14 @@ namespace Xiaoqi.UI2
             _host=new VisualElement{name="xq-care-settings",pickingMode=PickingMode.Ignore};_host.style.position=Position.Absolute;_host.style.left=_host.style.top=_host.style.right=_host.style.bottom=0;doc.rootVisualElement.Add(_host);
             _u=XqPanelXf.UnitsPerPx(doc.rootVisualElement.panel);
             if(Application.platform==RuntimePlatform.WindowsPlayer)_host.style.unityFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei"},14);
+            _pageBackground=Node(_host,"care-page-background");_pageBackground.style.backgroundColor=new Color(.988f,.980f,.996f,1);
             _card=Node(_host,"care-panel");_card.pickingMode=PickingMode.Position;_card.style.backgroundColor=new Color(.988f,.980f,.996f,1);XqVoiceOverlay.Radius(_card,22*_u);Border(_card,Line,1);
             _side=Node(_card,"care-sidebar");_side.style.backgroundColor=new Color(.94f,.92f,.96f);XqVoiceOverlay.Radius(_side,20*_u);
             _header=Node(_card,"care-header");_footer=Node(_card,"care-footer");
             _body=new ScrollView(ScrollViewMode.Vertical){name="care-content"};_body.style.position=Position.Absolute;_body.horizontalScrollerVisibility=ScrollerVisibility.Hidden;_body.verticalScrollerVisibility=ScrollerVisibility.Auto;_card.Add(_body);
             XqVoiceOverlay.ClipScroll(_body,_u);
+            _pagePortrait=new Image{image=Resources.Load<Texture2D>("SweetNotebook/chibi-ivory"),scaleMode=ScaleMode.ScaleToFit,pickingMode=PickingMode.Ignore};_pagePortrait.style.position=Position.Absolute;_card.Add(_pagePortrait);
+            _pageCaption=Text(_card,"按你的习惯，\n陪你过小小的日常。",16,Accent);_pageCaption.style.position=Position.Absolute;_pageCaption.style.unityTextAlign=TextAnchor.MiddleCenter;
             _body.contentContainer.style.paddingRight=6*_u;
             if(!_hooked){_hooked=true;XiaoqiLink.OnStage+=_=>_stageAt=Time.unscaledTime;}
             _host.schedule.Execute(()=>{if(OpenNow){Place();UpdateStatus();}}).Every(100);
@@ -75,17 +85,23 @@ namespace Xiaoqi.UI2
         static VisualElement Button(VisualElement p,string text,Action action,bool filled=false)
         {
             var e=new VisualElement{pickingMode=PickingMode.Position};e.style.minHeight=32*_u;e.style.paddingLeft=e.style.paddingRight=12*_u;e.style.justifyContent=Justify.Center;e.style.backgroundColor=filled?Accent:new Color(.95f,.93f,.97f);XqVoiceOverlay.Radius(e,10*_u);
+            if(Embedded){e.style.backgroundColor=filled?new Color(.43f,.43f,.61f):new Color(.96f,.96f,.985f,.8f);Border(e,filled?new Color(.43f,.43f,.61f):new Color(.83f,.85f,.92f),.7f);XqVoiceOverlay.Radius(e,7*_u);}
             var label=Text(e,text,12,filled?Color.white:Ink);label.style.unityTextAlign=TextAnchor.MiddleCenter;p.Add(e);Actions[e]=action;return e;
         }
         static void Save(){XiaoqiConfig.Save(Cfg);}
         static void HostSave(){PetHost.I?.SaveSettings();}
         static VisualElement Row(string title,string hint=null)
         {
-            var row=new VisualElement{name="care-row",pickingMode=PickingMode.Ignore};row.style.minHeight=(hint==null?48:62)*_u;row.style.paddingTop=row.style.paddingBottom=9*_u;row.style.borderBottomWidth=_u;row.style.borderBottomColor=Line;row.style.flexShrink=0;_body.Add(row);
-            var text=Text(row,title);text.style.width=226*_u;if(hint!=null){var h=Text(row,hint,10,Muted);h.style.marginTop=5*_u;h.style.width=226*_u;}return row;
+            var row=new VisualElement{name="care-row",pickingMode=PickingMode.Ignore};row.style.minHeight=(Embedded?70:hint==null?48:62)*_u;row.style.paddingTop=row.style.paddingBottom=9*_u;row.style.borderBottomWidth=_u;row.style.borderBottomColor=Line;row.style.flexShrink=0;(_noteColumn??(VisualElement)_body).Add(row);
+            var text=Text(row,title,Embedded?14:13);text.style.width=226*_u;if(hint!=null){var h=Text(row,hint,Embedded?11:10,Muted);h.style.marginTop=5*_u;h.style.width=226*_u;}return row;
         }
         static void Toggle(string title,string hint,bool value,Action<bool> set)
         {
+            if(Embedded)
+            {
+                var paperRow=Row(title,hint);var pill=new VisualElement{pickingMode=PickingMode.Position,tooltip=value?"已开启":"已关闭"};pill.style.position=Position.Absolute;pill.style.right=0;pill.style.top=16*_u;pill.style.width=44*_u;pill.style.height=25*_u;pill.style.backgroundColor=value?new Color(.61f,.58f,.76f):new Color(.86f,.86f,.92f);XqVoiceOverlay.Radius(pill,13*_u);
+                var thumb=Node(pill,"switch-thumb");Rect(thumb,value?23:4,4,17,17);thumb.style.backgroundColor=new Color(1,.997f,.98f);XqVoiceOverlay.Radius(thumb,9*_u);paperRow.Add(pill);Actions[pill]=()=>{set(!value);Save();Render();};return;
+            }
             var row=Row(title,hint);var toggle=Button(row,value?"开":"关",()=>{set(!value);Save();Render();},value);toggle.style.position=Position.Absolute;toggle.style.right=0;toggle.style.top=13*_u;toggle.style.width=48*_u;
         }
         static void Choice(string title,string[] options,int index,Action<int> set)
@@ -99,7 +115,8 @@ namespace Xiaoqi.UI2
             var line=Node(hit,"slider-track");Rect(line,0,10,344,4);line.style.backgroundColor=Line;XqVoiceOverlay.Radius(line,2*_u);
             var fill=Node(line,"slider-fill");fill.style.left=fill.style.top=fill.style.bottom=0;fill.style.width=Length.Percent(100*Mathf.InverseLerp(min,max,value));fill.style.backgroundColor=Accent;
             var knob=Node(hit,"slider-thumb");knob.style.backgroundColor=Accent;XqVoiceOverlay.Radius(knob,7*_u);Rect(knob,338*Mathf.InverseLerp(min,max,value),5,14,14);
-            Drags.Add(new Drag{element=hit,apply=t=>{float v=Mathf.Lerp(min,max,t);set(v);fill.style.width=Length.Percent(100*t);knob.style.left=338*t*_u;label.text=format(v);},save=()=>{commit?.Invoke();Save();}});
+            if(Embedded){hit.style.width=StyleKeyword.Auto;hit.style.right=14*_u;line.style.width=StyleKeyword.Auto;line.style.right=0;knob.style.left=Length.Percent(100*Mathf.InverseLerp(min,max,value));}
+            Drags.Add(new Drag{element=hit,apply=t=>{float v=Mathf.Lerp(min,max,t);set(v);fill.style.width=Length.Percent(100*t);if(Embedded)knob.style.left=Length.Percent(100*t);else knob.style.left=338*t*_u;label.text=format(v);},save=()=>{commit?.Invoke();Save();}});
         }
         static void Note(string text)
         {
@@ -107,11 +124,20 @@ namespace Xiaoqi.UI2
         }
         static void Link(string title,string hint,Action action)
         {
+            if(Embedded)
+            {
+                var paperRow=Row(title,hint);paperRow.pickingMode=PickingMode.Position;paperRow.tooltip=hint;
+                var arrow=Text(paperRow,"›",24,Accent);arrow.style.position=Position.Absolute;arrow.style.right=8*_u;arrow.style.top=13*_u;Actions[paperRow]=action;return;
+            }
             var row=Row(title,hint);var b=Button(row,"打开 ↗",action);b.style.position=Position.Absolute;b.style.right=0;b.style.top=12*_u;
         }
         static void ShowSub(string sub){_sub=sub;_advanced=false;Render();}
         static void Render()
         {
+            _noteColumn=null;
+            if(Embedded){if(_noteTabs==null)NotebookBuild();NotebookRender();return;}
+            _side.style.display=DisplayStyle.Flex;_body.contentContainer.style.flexDirection=FlexDirection.Column;
+            if(_noteTabs!=null){_noteTabs.style.display=DisplayStyle.None;_notePaper.style.display=DisplayStyle.None;}
             Actions.Clear();Drags.Clear();_pressed=null;_drag=null;_side.Clear();_header.Clear();_footer.Clear();_body.Clear();_diagnostics=null;_voiceRule=null;
             var brand=Text(_side,"祈  /  身边偏好",12,Accent);brand.style.position=Position.Absolute;Rect(brand,18,25,125,25);
             for(int i=0;i<4;i++){int page=i;var tab=Button(_side,PageNames[i],()=>{_page=page;_sub="";_advanced=false;Render();},i==_page);tab.style.position=Position.Absolute;Rect(tab,12,88+i*49,121,39);}
@@ -119,7 +145,7 @@ namespace Xiaoqi.UI2
             string title=_sub=="privacy"?"安静与隐私":_sub=="about"?"关于与许可":PageNames[_page];
             _title=Text(_header,title,20);_title.style.unityFontStyleAndWeight=FontStyle.Bold;_title.style.position=Position.Absolute;Rect(_title,0,19,310,29);
             _subtitle=Text(_header,_sub!=""?"本机偏好 / "+PageNames[_page]:new[]{"日常的小动作，按你的习惯来。","你说的话，我会认真听。","让小祈，在桌面上待得刚刚好。","只保留本机需要的照顾与维护。"}[_page],11,Muted);_subtitle.style.position=Position.Absolute;Rect(_subtitle,0,53,350,22);
-            var close=Button(_header,"×",()=>{CloseIfOpen();_swallow=Time.frameCount;});close.style.position=Position.Absolute;Rect(close,342,15,30,30);
+            var close=Button(_header,Embedded?"返回展示":"×",()=>{CloseIfOpen();_swallow=Time.frameCount;});close.style.position=Position.Absolute;close.style.right=0;close.style.top=15*_u;close.style.width=(Embedded?90:30)*_u;close.style.height=30*_u;
             var about=Button(_footer,_sub!=""?"‹ 返回":"关于与许可",()=>{if(_sub!=""){_sub="";Render();}else ShowSub("about");});about.style.position=Position.Absolute;Rect(about,0,3,110,29);
             var saved=Text(_footer,"更改即时生效 · 自动保存",10,Muted);saved.style.position=Position.Absolute;Rect(saved,166,10,205,20);
             if(_sub=="privacy")Privacy();else if(_sub=="about")About();else if(_page==0)Together();else if(_page==1)Voice();else if(_page==2)Desktop();else More();
@@ -187,7 +213,7 @@ namespace Xiaoqi.UI2
         }
         static void Field(string title,string value,bool secret,Action<string> set)
         {
-            Text(_body,title,11,Muted).style.marginTop=10*_u;var f=new TextField{value=value??"",isPasswordField=secret,isDelayed=true};f.style.marginTop=6*_u;f.style.minHeight=30*_u;f.style.fontSize=12*_u;_body.Add(f);f.RegisterValueChangedCallback(e=>set(e.newValue));
+            var parent=_noteColumn??(VisualElement)_body;Text(parent,title,11,Muted).style.marginTop=10*_u;var f=new TextField{value=value??"",isPasswordField=secret,isDelayed=true};f.style.marginTop=6*_u;f.style.minHeight=30*_u;f.style.fontSize=12*_u;parent.Add(f);f.RegisterValueChangedCallback(e=>set(e.newValue));
             var input=f.Q(className:"unity-text-field__input");if(input!=null){input.style.backgroundColor=Color.white;input.style.color=Ink;Border(input,Line,1);XqVoiceOverlay.Radius(input,7*_u);}
         }
         static IEnumerator TestConnection()
@@ -213,7 +239,7 @@ namespace Xiaoqi.UI2
             Text(_body,"小祈 Xiaoqi  ·  "+Application.version,15,Accent);Note("桌面部分基于 Mate Engine（作者 Shinymoon）修改，按 Mate Engine 许可证 v2.1 分发：不得用于商业用途；修改后的源码按同一许可证公开。");
             Link("Mate Engine 许可全文","查看随应用分发的原始许可证",()=>OpenPath(Path.Combine(Application.streamingAssetsPath,"Xiaoqi","MATE-ENGINE-LICENSE.txt")));
             Link("公开源码","Ziqian0512 / Xiaoqi-MateEngine",()=>Application.OpenURL("https://github.com/Ziqian0512/Xiaoqi-MateEngine/tree/xiaoqi/p2-agy4"));
-            Note("当前形象：16.vrm\n模型授权与素材来源见随包 docs/ASSETS.md。\n本页与偏好共用同一张面板，不再打开旧版窗口。");
+            Note("当前形象："+Path.GetFileName(Cfg.model_path)+"\n模型授权与素材来源见随包 docs/ASSETS.md。\n本页与偏好共用同一张面板。");
             var llama=Path.Combine(Application.streamingAssetsPath,"LLAMA 3.2 COMMUNITY LICENSE.txt");if(File.Exists(llama))Link("LLAMA 3.2 许可","查看随包许可",()=>OpenPath(llama));
         }
         static void OpenPath(string path){if(File.Exists(path)||Directory.Exists(path))Application.OpenURL(new Uri(path).AbsoluteUri);else XqVoiceOverlay.Notice("这个本机文件或目录尚未生成。");}
@@ -229,9 +255,23 @@ namespace Xiaoqi.UI2
             if(_card?.panel==null)return;
             var p=_card.panel;float u=XqPanelXf.UnitsPerPx(p);
             if(Mathf.Abs(_u-u)>.001f){_u=u;Render();}
-            var body=XqBodyAnchor.Stable();var wa=XqMonitor.WorkArea(body.center);var lt=XqPanelXf.FromScreen(p,new Vector2(wa.xMin,wa.yMax));var rb=XqPanelXf.FromScreen(p,new Vector2(wa.xMax,wa.yMin));
-            float w=Mathf.Min(576,(rb.x-lt.x)/_u-24),h=Mathf.Min(566,(rb.y-lt.y)/_u-24);_card.style.left=(lt.x+rb.x-w*_u)/2;_card.style.top=(lt.y+rb.y-h*_u)/2;_card.style.width=w*_u;_card.style.height=h*_u;
-            Rect(_side,0,0,145,h);Rect(_header,165,0,w-185,84);Rect(_body,165,94,w-185,h-144);Rect(_footer,165,h-40,w-185,38);
+            float w,h;
+            if(Embedded&&XqBenchPanel.SettingsRegion(out var container,out var area))
+            {
+                _pageBackground.style.display=DisplayStyle.Flex;_pageBackground.style.left=area.x;_pageBackground.style.top=area.y;_pageBackground.style.right=_pageBackground.style.bottom=0;
+                w=area.width/_u;h=area.height/_u;_card.style.left=area.x;_card.style.top=area.y;_card.style.width=area.width;_card.style.height=area.height;Border(_card,Line,0);XqVoiceOverlay.Radius(_card,0);
+            }
+            else
+            {
+                _pageBackground.style.display=DisplayStyle.None;
+                var body=XqBodyAnchor.Stable();var wa=XqMonitor.WorkArea(body.center);var lt=XqPanelXf.FromScreen(p,new Vector2(wa.xMin,wa.yMax));var rb=XqPanelXf.FromScreen(p,new Vector2(wa.xMax,wa.yMin));
+                w=Mathf.Min(576,(rb.x-lt.x)/_u-24);h=Mathf.Min(566,(rb.y-lt.y)/_u-24);_card.style.left=(lt.x+rb.x-w*_u)/2;_card.style.top=(lt.y+rb.y-h*_u)/2;_card.style.width=w*_u;_card.style.height=h*_u;Border(_card,Line,1);XqVoiceOverlay.Radius(_card,22*_u);
+            }
+            bool wide=Embedded&&w>=1040;float contentWidth=wide?600:w-185;
+            if(Embedded){NotebookPlace(w,h);return;}
+            _pagePortrait.style.display=_pageCaption.style.display=wide?DisplayStyle.Flex:DisplayStyle.None;
+            if(wide){Rect(_pagePortrait,w-320,155,260,235);Rect(_pageCaption,w-320,408,260,70);}
+            Rect(_side,0,0,145,h);Rect(_header,165,0,w-185,84);Rect(_body,165,94,contentWidth,h-144);Rect(_footer,165,h-40,contentWidth,38);
             XqVoiceOverlay.ClipScroll(_body,_u);
         }
         public static bool HandlePointer()
@@ -239,6 +279,7 @@ namespace Xiaoqi.UI2
             if(!OpenNow||_card?.panel==null)return false;
             var p=XqPanelXf.FromScreen(_card.panel,Input.mousePosition);bool over=_card.worldBound.Contains(p);
             if(Input.GetKeyDown(KeyCode.Escape)){CloseIfOpen();_swallow=Time.frameCount;return true;}
+            if(Embedded&&!over){_pressed=null;return false;}
             if(Time.frameCount<=_openFrame+1)return over;
             if(Input.GetMouseButtonDown(0))
             {
@@ -280,5 +321,6 @@ namespace Xiaoqi.UI2
         }
         internal static void ReviewOpen(int page,string sub="",bool advanced=false){OpenSection(page);if(sub!="")ShowSub(sub);if(advanced){_advanced=true;Render();}}
         internal static void ReviewScrollBottom(){_body.verticalScroller.value=_body.verticalScroller.highValue;}
+        internal static string ReviewParent()=>_host?.parent?.name;
     }
 }

@@ -6,7 +6,7 @@
 
 ---
 
-> 本机日用模型与回退登记见第 12 节；桌宠三条对话与统一设置的历史交付见第 11 节，近景第七稿布局见第 10 节。旧构建哈希不代表当前日用包。
+> 当前形象插画、工作台手账式设置与窗口适配见第 13 节；本机日用模型与回退登记见第 12 节。桌宠三条对话的历史交付见第 11 节，近景第七稿布局见第 10 节。旧构建哈希不代表当前日用包。
 
 ## 1. 已完成（Current State，2026-11-19 获批 V4 落地）
 - 三形态沿用成熟的模式切换、现有 3D 模型与表情链路；新增统一的柔白紫烘焙材质 `XqMoonSurface`。桌宠气泡/胶囊同步材质，近景与工作台采用获批布局。没有启用原生桌面背景模糊。
@@ -159,3 +159,14 @@
 - 切换前配置快照 `E:/dsh-pet-projects/.wardrobe-kirameki-original-skirt/desktop-install/xiaoqi_config.before-install.json` 已保留，快照 `model_path` 指向上述前一版。已阅读恢复逻辑：从快照取回模型路径，仅替换当前配置的 `model_path`，保留当前其他设置，不将整份旧配置覆盖回来。
 
 Git 登记范围仅本状态板；不包含工作树中其他任务未提交的模型菜单、衣装驱动或 Unity 自动改写文件。Windows 本机构建/安装：本次均无；线上部署：无。后续以日用文件、配置和实际加载记录为准，不以历史模型数量或旧构建哈希推断当前状态。
+
+## 13. 2026-12-03 Kirameki 插画、工作台手账式设置与展开定位
+
+- 目标：按现用 Kirameki 头部身份适配工作台/近景的角色图片；设置页的样式与排版融入工作台；解决桌宠偏移导致近景/工作台缩在角落，以及工作台无法拖动。完整范围、复现与证据见 [IdentityRefresh/README.md](Assets/Xiaoqi/Editor/IdentityRefresh/README.md)。
+- 八份透明图片覆盖十四个源图及运行时消费路径，三张 2880×1620 工作台材质重新导出。保留各页衣装、动作与镜头，统一冰蓝发尾低双马尾、灰蓝眼、奶白斜戴贝雷帽、浅蓝缎带、真实猫耳和小金铃。更新近景侧坐 Q 版及播放器默认封面，真实音乐封面仍优先。提示词、消费路径和文件指纹已归档。
+- 工作台设置使用原生横向四分类与奶白双书页，统一开关、滑杆和整行入口，移除第二套竖栏与旧弹窗外壳。模型、隐私、关于仍在同页返回，导航可直接退出设置。桌宠/近景独立设置保持；当前模型说明从配置读取，避免显示过时的 16.vrm。
+- 新增自身进程窗口适配：进入近景/工作台时按角色所在显示器工作区展开，退出恢复原矩形；主相机 rect 始终全屏。工作台每次进入居中，空白区接入可约束的拖动，设置点击不穿透下层。
+- 资源 17 项校验通过；Windows Player 原生 37 项检查通过，覆盖两种大幅偏移起点、近景屏幕原点/尺寸、工作台居中与边界、设置归属/导航/滚动、画框移动和退出恢复。原始 UI/帧图及报告在 `E:/dsh-pet-projects/.client-refresh-20261203/runtime-release/`，无令牌的报告为 [native-verification.json](Assets/Xiaoqi/Editor/IdentityRefresh/native-verification.json)。Windows 交互工具无法枚举透明 Unity 窗口；拖动检查验证共享移动/约束函数，不冒充物理鼠标全流程。多屏/DPI 与鼠标手感仍待日用体验。
+- Windows 本机构建：`XqIdentityRefreshBuild.VerifyAndBuild -> XiaoqiBuild.Win64` 退出 0，既有 7 项用量、36 项行为检查通过，日志 `E:/dsh-pet-projects/logs/client-identity-release-build-20261203.log`。原有本地化/SteamDRM/Steam 初始化警告未扩展处理。
+- Windows 本地安装：已 robocopy `/E` 同步 Tonight，退出码 3，排除模型、个人配置和缓存；Build/Tonight 的 Assembly-CSharp.dll 均为 `f9f9ab46f7ab0d72da129304203fb40cd9e69bdd56b33de9bb924061d149c9d4`。个人配置与第 12 节 Kirameki 原裙模型的 SHA-256 前后相同。已从 Tonight 启动工作台，加载日志为 `E:/dsh-pet-projects/logs/client-identity-installed-startup-20261203.log`。程序备份在 `.client-refresh-20261203/before-package`，原模型仍原地保留。
+- Git：仅纳入本轮相对于接手时工作树的 UI/资源/窗口增量，原有未提交衣装与模型功能保持。安装二进制包含完整现有工作树，不将其他任务变化归为本次提交。线上部署：无；Brain/QQ 接口无变更。高抬腿裙摆穿腿仍归衣装任务，本轮没有修改 VRM 或动作。

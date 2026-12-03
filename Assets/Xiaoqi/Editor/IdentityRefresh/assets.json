@@ -1,0 +1,103 @@
+{
+  "method": "built-in image_gen; transparent alpha retained",
+  "assets": [
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/inori-frame.png",
+      "sha256": "5ba2575e10dab267e4cca8602b0aeedd410c89e69f5bcb98356d48ae730aa8c2",
+      "generatedFile": "exec-77d0af0e-a83c-4434-8bd0-e42085a4d6fc.png",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/journal-writing.png",
+      "sha256": "15d9eb1ec7717aed640f9552665321aff1f4000c69455b23012b4990dbef8f6d",
+      "generatedFile": "exec-14d3a18f-2853-4b6b-aebe-ee7b238f8ee2.png",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/memory-album.png",
+      "sha256": "9a328ac62b19c88f5e9abf6dc8d7f3ee8eac99e0a36aefb735c03331b14f0721",
+      "generatedFile": "exec-d373e3b1-a2d5-4349-a5c2-7963e34561c1.png",
+      "width": 1122,
+      "height": 1402
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/memory-album.png",
+      "sha256": "9a328ac62b19c88f5e9abf6dc8d7f3ee8eac99e0a36aefb735c03331b14f0721",
+      "generatedFile": "exec-d373e3b1-a2d5-4349-a5c2-7963e34561c1.png",
+      "width": 1122,
+      "height": 1402
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-ivory.png",
+      "sha256": "32dd62bc320fd18f3cef31785387712891aeee796267a1781e9408b5a6370617",
+      "generatedFile": "exec-b4369632-0c41-4565-b895-696664b7bc24.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi.png",
+      "sha256": "32dd62bc320fd18f3cef31785387712891aeee796267a1781e9408b5a6370617",
+      "generatedFile": "exec-b4369632-0c41-4565-b895-696664b7bc24.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-ivory.png",
+      "sha256": "32dd62bc320fd18f3cef31785387712891aeee796267a1781e9408b5a6370617",
+      "generatedFile": "exec-b4369632-0c41-4565-b895-696664b7bc24.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-wink.png",
+      "sha256": "c21ec25d57c37071bb24f074604a48ec67ca0cbbc8d5ef813b9c4c68cbddbe2e",
+      "generatedFile": "exec-a5ca9df1-32b6-4a0a-a48c-208cf3a07761.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-wink.png",
+      "sha256": "c21ec25d57c37071bb24f074604a48ec67ca0cbbc8d5ef813b9c4c68cbddbe2e",
+      "generatedFile": "exec-a5ca9df1-32b6-4a0a-a48c-208cf3a07761.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/chibi-heart.png",
+      "sha256": "6acf5109eed1b128195c92a1f9fa707c900d3184a41fab49d438abaa6375b94b",
+      "generatedFile": "exec-8e860d65-b48a-4e45-b20c-b6b5834d9ca2.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/SweetNotebook/chibi-heart.png",
+      "sha256": "6acf5109eed1b128195c92a1f9fa707c900d3184a41fab49d438abaa6375b94b",
+      "generatedFile": "exec-8e860d65-b48a-4e45-b20c-b6b5834d9ca2.png",
+      "width": 1393,
+      "height": 1129
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/CloseCompanion/chibi-sit.png",
+      "sha256": "f393849a8599fe5191fb2df4cd7676552b849045e4b32d143056cc632f49273f",
+      "generatedFile": "exec-5adf677f-50d5-42d2-8e75-42d309ea9aed.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "asset": "Assets/Xiaoqi/Editor/SweetNotebook/Source/assets/inori-coffee.png",
+      "sha256": "35470557ade0f350fb2c69b319b8e696d76a5b5462bdfa2be9c691b13dce5d95",
+      "generatedFile": "exec-899cdab2-9e8a-4d4b-8bb4-be390bc8ec17.png",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "asset": "Assets/Xiaoqi/Resources/XqMusicCover.png",
+      "sha256": "35470557ade0f350fb2c69b319b8e696d76a5b5462bdfa2be9c691b13dce5d95",
+      "generatedFile": "exec-899cdab2-9e8a-4d4b-8bb4-be390bc8ec17.png",
+      "width": 1448,
+      "height": 1086
+    }
+  ]
+}

@@ -314,6 +314,7 @@ namespace Xiaoqi.UI2
             for(int i=_pageClicks.Count-1;i>=0;i--)
             {
                 var el=_pageClicks[i].Key;
+                if(XqSettingsPanel.OpenNow&&XqSettingsPanel.Embedded&&!el.name.StartsWith("sweet-hit-nav-")&&el.name!="sweet-hit-pet"&&el.name!="sweet-hit-close"&&el.name!="sweet-hit-tools")continue;
                 if(el.panel!=null&&el.resolvedStyle.display!=DisplayStyle.None&&el.worldBound.Contains(point)){target=el;return _pageClicks[i].Value;}
             }
             return null;

@@ -1,0 +1,318 @@
+{
+  "top-left-pet": {
+    "expanded": false,
+    "client": [
+      -750,
+      -480,
+      1919,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "window": [
+      -750,
+      -480,
+      1919,
+      1032
+    ]
+  },
+  "top-left-close": {
+    "expanded": true,
+    "client": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      0,
+      0,
+      1920,
+      1032
+    ]
+  },
+  "top-left-screenOrigin": true,
+  "top-left-screenSize": true,
+  "top-left-fullCamera": true,
+  "top-left-stage": [
+    240.0,
+    111.0,
+    1440.0,
+    810.0
+  ],
+  "top-left-benchCentered": true,
+  "top-left-benchFits": true,
+  "top-left-settingsAction": true,
+  "top-left-settingsEmbedded": true,
+  "top-left-settings": {
+    "page": 3,
+    "subpage": "",
+    "bounds": [
+      350.0,
+      207.0,
+      1310.0,
+      682.0
+    ],
+    "viewport": [
+      382.0,
+      359.0,
+      1237.0,
+      457.0
+    ],
+    "scrollRange": -69.0,
+    "scrollOffset": 0.0,
+    "clippedViewport": true,
+    "backgroundAlpha": 1.0,
+    "buttons": [
+      {
+        "text": "返回展示  ↗",
+        "usable": true
+      },
+      {
+        "text": "相处习惯",
+        "usable": true
+      },
+      {
+        "text": "语音与消息",
+        "usable": true
+      },
+      {
+        "text": "桌面显示",
+        "usable": true
+      },
+      {
+        "text": "更多与维护",
+        "usable": true
+      },
+      {
+        "text": "关于与许可",
+        "usable": true
+      },
+      {
+        "text": "衣装与模型",
+        "usable": true
+      },
+      {
+        "text": "安静与隐私",
+        "usable": true
+      },
+      {
+        "text": "互动日志",
+        "usable": true
+      },
+      {
+        "text": "重新整理当前形象",
+        "usable": true
+      },
+      {
+        "text": "打开已有控制台",
+        "usable": true
+      },
+      {
+        "text": "展开连接选项",
+        "usable": true
+      }
+    ]
+  },
+  "top-left-settingsInsideBench": true,
+  "notebook-tab-0": true,
+  "notebook-content-0": true,
+  "notebook-tab-1": true,
+  "notebook-content-1": true,
+  "notebook-tab-2": true,
+  "notebook-content-2": true,
+  "notebook-tab-3": true,
+  "notebook-content-3": true,
+  "notebook-privacy": true,
+  "notebook-privacy-back": true,
+  "notebook-advanced-scroll": true,
+  "top-left-navFromSettings": true,
+  "top-left-navClosedSettings": true,
+  "top-left-dragMoved": true,
+  "top-left-dragContained": true,
+  "top-left-restored": {
+    "expanded": false,
+    "client": [
+      -750,
+      -480,
+      1919,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      -750,
+      -480,
+      1919,
+      1032
+    ]
+  },
+  "top-left-petPositionRestored": true,
+  "bottom-right-pet": {
+    "expanded": false,
+    "client": [
+      740,
+      390,
+      1919,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      740,
+      390,
+      1919,
+      1032
+    ]
+  },
+  "bottom-right-close": {
+    "expanded": true,
+    "client": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      0,
+      0,
+      1920,
+      1032
+    ]
+  },
+  "bottom-right-screenOrigin": true,
+  "bottom-right-screenSize": true,
+  "bottom-right-fullCamera": true,
+  "bottom-right-stage": [
+    240.0,
+    111.0,
+    1440.0,
+    810.0
+  ],
+  "bottom-right-benchCentered": true,
+  "bottom-right-benchFits": true,
+  "bottom-right-settingsAction": true,
+  "bottom-right-settingsEmbedded": true,
+  "bottom-right-settings": {
+    "page": 3,
+    "subpage": "",
+    "bounds": [
+      350.0,
+      207.0,
+      1310.0,
+      682.0
+    ],
+    "viewport": [
+      382.0,
+      359.0,
+      1237.0,
+      457.0
+    ],
+    "scrollRange": -69.0,
+    "scrollOffset": 0.0,
+    "clippedViewport": true,
+    "backgroundAlpha": 1.0,
+    "buttons": [
+      {
+        "text": "返回展示  ↗",
+        "usable": true
+      },
+      {
+        "text": "相处习惯",
+        "usable": true
+      },
+      {
+        "text": "语音与消息",
+        "usable": true
+      },
+      {
+        "text": "桌面显示",
+        "usable": true
+      },
+      {
+        "text": "更多与维护",
+        "usable": true
+      },
+      {
+        "text": "关于与许可",
+        "usable": true
+      },
+      {
+        "text": "衣装与模型",
+        "usable": true
+      },
+      {
+        "text": "安静与隐私",
+        "usable": true
+      },
+      {
+        "text": "互动日志",
+        "usable": true
+      },
+      {
+        "text": "重新整理当前形象",
+        "usable": true
+      },
+      {
+        "text": "打开已有控制台",
+        "usable": true
+      },
+      {
+        "text": "展开连接选项",
+        "usable": true
+      }
+    ]
+  },
+  "bottom-right-settingsInsideBench": true,
+  "bottom-right-navFromSettings": true,
+  "bottom-right-navClosedSettings": true,
+  "bottom-right-dragMoved": true,
+  "bottom-right-dragContained": true,
+  "bottom-right-restored": {
+    "expanded": false,
+    "client": [
+      740,
+      390,
+      1919,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      740,
+      390,
+      1919,
+      1032
+    ]
+  },
+  "bottom-right-petPositionRestored": true,
+  "checks": 37
+}
