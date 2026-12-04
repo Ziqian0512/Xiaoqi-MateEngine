@@ -98,6 +98,7 @@ namespace Xiaoqi.UI2
 
         static void MonitorDims(out float w, out float h)
         {
+            if(XqExpandedWindow.Expanded){var work=XqExpandedWindow.DisplayWork;w=work.width;h=work.height;return;}
             w = Screen.width; h = Screen.height;
             bool full = XqCloseCamera.IsActive && Screen.width >= 1000 && Screen.height >= 600;
             if (!full)
@@ -220,6 +221,7 @@ namespace Xiaoqi.UI2
         void HideSelf()
         {
             if (!_shown) return;
+            XqExpandedWindow.CaptureDrag(false);
             XqSettingsPanel.CloseIfOpen();
             _shown = false; _bdrag = false; _pressedEl = null;
             XqCloseCamera.SetBenchViewportBottom(0f);
@@ -649,7 +651,7 @@ namespace Xiaoqi.UI2
         }
         void PollSelf()
         {
-            if((XqSettingsPanel.OpenNow&&(!XqSettingsPanel.Embedded||XqSettingsPanel.OverNow))||XqSettingsPanel.Swallow){_approvedArm=null;_bdrag=false;return;}
+            if((XqSettingsPanel.OpenNow&&(!XqSettingsPanel.Embedded||XqSettingsPanel.OverNow&&!_bdrag))||XqSettingsPanel.Swallow){_approvedArm=null;_bdrag=false;XqExpandedWindow.CaptureDrag(false);return;}
             if (_host == null || _host.panel == null || _exitT >= 0f) return;
             var modal = _panel.Q("xq-photo-modal");
             if (modal != null)
@@ -663,7 +665,7 @@ namespace Xiaoqi.UI2
             float dt = Time.unscaledDeltaTime;
             for (int n = 0; n < _nav.Count; n++) _navHover[n] = Mathf.MoveTowards(_navHover[n], OverEl(_nav[n]) ? 1f : 0f, dt * 8f);
             UpdateParallax(dt);
-            if (XqMode.Busy) { _bdrag = false; _approvedArm = null; return; }
+            if (XqMode.Busy) { _bdrag = false; _approvedArm = null;XqExpandedWindow.CaptureDrag(false);return; }
             PagePoll(false);
             bool down = Input.GetMouseButtonDown(0), held = Input.GetMouseButton(0), up = Input.GetMouseButtonUp(0);
             if (down)
@@ -674,6 +676,8 @@ namespace Xiaoqi.UI2
                 else if (OverEl(_stage))
                 {
                     _bdrag = true; _bdragMoved = false;
+                    XqExpandedWindow.CaptureDrag(true);XqExpandedWindow.DesktopPointer(out _bdragDesktop);
+                    var panelPoint=XqPanelXf.FromScreen(_host.panel,Input.mousePosition);var bounds=_stage.worldBound;_bdragGrab=new Vector2(Mathf.Clamp01((panelPoint.x-bounds.x)/bounds.width),Mathf.Clamp01((panelPoint.y-bounds.y)/bounds.height));
                     float h = Mathf.Max(1f, Screen.height);
                     _bdragMouse = new Vector2(Input.mousePosition.x / h, 1f - Input.mousePosition.y / h);
                     float w0, h0; MonitorDims(out w0, out h0); var geometry = GeoOf(w0, h0);
@@ -682,6 +686,13 @@ namespace Xiaoqi.UI2
             }
             if (_bdrag && held)
             {
+                if(XqExpandedWindow.Expanded&&XqExpandedWindow.DesktopPointer(out var desktop))
+                {
+                    if(Vector2.Distance(desktop,_bdragDesktop)>4)_bdragMoved=true;
+                    if(_bdragMoved)MoveStageAtDesktop(desktop,_bdragGrab);
+                }
+                else
+                {
                 float h = Mathf.Max(1f, Screen.height);
                 var pointer = new Vector2(Input.mousePosition.x / h, 1f - Input.mousePosition.y / h);
                 if ((pointer - _bdragMouse).magnitude * h > 4f) _bdragMoved = true;
@@ -689,9 +700,12 @@ namespace Xiaoqi.UI2
                 {
                     MoveStage(_bdragStage+pointer-_bdragMouse);
                 }
+                }
             }
+            if(_bdrag&&!held&&!down){_bdrag=false;XqExpandedWindow.CaptureDrag(false);}
             if (up)
             {
+                XqExpandedWindow.CaptureDrag(false);
                 var action = _approvedArm; _approvedArm = null;
                 bool sameTarget = _approvedArmEl != null && _approvedArmEl.panel != null && OverEl(_approvedArmEl);
                 bool click = Vector2.Distance(_approvedArmAt, Input.mousePosition) <= 8f;
@@ -705,6 +719,14 @@ namespace Xiaoqi.UI2
         {
             _sx=position.x;_sy=position.y;float w,h;MonitorDims(out w,out h);var geometry=GeoOf(w,h);_sx=geometry.stageL;_sy=geometry.stageT;ApplyStagePos();
         }
+        Vector2 _bdragDesktop,_bdragGrab;
+        void MoveStageAtDesktop(Vector2 desktop,Vector2 grab)
+        {
+            XqExpandedWindow.FollowDragDisplay(desktop);var work=XqExpandedWindow.DisplayWork;if(work.height<1)return;
+            var geometry=GeoOf(work.width,work.height);var local=desktop-work.position;
+            MoveStage(local/work.height-new Vector2(grab.x*geometry.stageW,grab.y*geometry.ph));
+        }
+        internal static void ReviewDragDesktop(Vector2 desktop,Vector2 grab){_i?.MoveStageAtDesktop(desktop,grab);}
         internal static bool SettingsRegion(out VisualElement parent,out Rect area)
         {
             parent=_i?._stage;area=default(Rect);if(_i==null||parent==null||!_i._shown)return false;

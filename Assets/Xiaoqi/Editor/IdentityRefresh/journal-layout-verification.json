@@ -1,0 +1,110 @@
+{
+  "letter-entry": true,
+  "letter-fullText": true,
+  "letter-viewportClipped": true,
+  "letter-viewportInside": true,
+  "letter-wrappedWidth": true,
+  "letter-scrollable": true,
+  "letter-bottomReached": true,
+  "letter-footerSeparate": true,
+  "letter-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "portrait-entry": true,
+  "portrait-fullText": true,
+  "portrait-viewportClipped": true,
+  "portrait-viewportInside": true,
+  "portrait-wrappedWidth": true,
+  "portrait-scrollable": true,
+  "portrait-bottomReached": true,
+  "portrait-footerSeparate": true,
+  "portrait-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "diary-entry": true,
+  "diary-fullText": true,
+  "diary-viewportClipped": true,
+  "diary-viewportInside": true,
+  "diary-wrappedWidth": true,
+  "diary-scrollable": true,
+  "diary-bottomReached": true,
+  "diary-footerSeparate": true,
+  "diary-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "settings-entry": true,
+  "settings-tab-0": true,
+  "settings-transparent-0": true,
+  "settings-tab-1": true,
+  "settings-transparent-1": true,
+  "settings-tab-2": true,
+  "settings-transparent-2": true,
+  "settings-tab-3": true,
+  "settings-transparent-3": true,
+  "settings-return": true,
+  "display-restored": true,
+  "drag-capture": true,
+  "drag-release": true,
+  "displayCount": 2,
+  "display-0": {
+    "expanded": true,
+    "client": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "work": [
+      0,
+      0,
+      1920,
+      1032
+    ],
+    "window": [
+      0,
+      0,
+      1920,
+      1032
+    ]
+  },
+  "display-0-origin": true,
+  "display-0-size": true,
+  "display-0-continues": true,
+  "display-0-camera": true,
+  "display-1": {
+    "expanded": true,
+    "client": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ]
+  },
+  "display-1-origin": true,
+  "display-1-size": true,
+  "display-1-continues": true,
+  "display-1-camera": true,
+  "display-return": true,
+  "checks": 46
+}

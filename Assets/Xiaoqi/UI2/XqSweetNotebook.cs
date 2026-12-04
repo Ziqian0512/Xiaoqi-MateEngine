@@ -117,8 +117,16 @@ namespace Xiaoqi.UI2
             _sweetSurface.image=SweetTexture(id+"-surface");
             if(_page==0)SweetBuildNow();else if(_page==1)SweetBuildJournal();else SweetBuildMemory();
             SweetHot("nav-now",()=>SelectPage(0),"此刻");SweetHot("nav-journal",()=>SelectPage(1),"生活手账");SweetHot("nav-memory",()=>SelectPage(2),"记忆与成长");
-            SweetHot("tools",CampusConsole,"打开老板工具台");SweetHot("pet",()=>XqMode.Set(XqView.Pet),"桌宠");SweetHot("close",()=>XqMode.Set(XqView.Close),"近景");
+            SweetHot("tools",XqSettingsPanel.OpenMaintenance,"偏好设置");SweetHot("pet",()=>XqMode.Set(XqView.Pet),"桌宠");SweetHot("close",()=>XqMode.Set(XqView.Close),"近景");
             SweetTick();
+            if(XqSettingsPanel.OpenNow&&XqSettingsPanel.Embedded)SweetSettingsSurface(true);
+        }
+        internal static void SweetSettingsSurface(bool active)
+        {
+            if(_i?._sweetSurface==null)return;
+            _i._sweetSurface.image=_i.SweetTexture(active?"preferences-surface":new[]{"now","journal","memory"}[Mathf.Clamp(_i._page,0,2)]+"-surface");
+            _i._sweetLayer.style.visibility=active?Visibility.Hidden:Visibility.Visible;
+            if(_i._sweetStatus!=null)_i._sweetStatus.style.visibility=active?Visibility.Hidden:Visibility.Visible;
         }
         void SweetBuildNow()
         {
@@ -290,8 +298,14 @@ namespace Xiaoqi.UI2
             if(portrait!=null){var image=new Image {image=portrait,scaleMode=ScaleMode.ScaleToFit,pickingMode=PickingMode.Ignore};SweetRect(image,30,80,630,370);_sweetModalBody.Add(image);SweetText(_sweetModalBody,"modal-copy",body,30,464,630,40,15);}
             else
             {
-                var scroll=new ScrollView(ScrollViewMode.Vertical);SweetRect(scroll,30,85,630,410);_sweetModalBody.Add(scroll);
-                var copy=new Label(body??"") {enableRichText=false};copy.style.fontSize=17*S;copy.style.color=Rgb(62,60,89);copy.style.whiteSpace=WhiteSpace.Normal;copy.style.flexShrink=0;scroll.Add(copy);
+                var scroll=new ScrollView(ScrollViewMode.Vertical){name="journal-fulltext"};SweetRect(scroll,30,85,630,410);_sweetModalBody.Add(scroll);
+                scroll.horizontalScrollerVisibility=ScrollerVisibility.Hidden;scroll.verticalScrollerVisibility=ScrollerVisibility.Auto;
+                XqVoiceOverlay.ClipScroll(scroll,S);
+                var copy=new Label(body??"") {name="journal-fulltext-copy",enableRichText=false,pickingMode=PickingMode.Ignore};copy.style.fontSize=17*S;copy.style.color=Rgb(62,60,89);copy.style.whiteSpace=WhiteSpace.Normal;copy.style.flexShrink=0;copy.style.minWidth=0;copy.style.width=Length.Percent(100);
+                copy.style.marginLeft=copy.style.marginTop=copy.style.marginRight=copy.style.marginBottom=0;copy.style.paddingLeft=copy.style.paddingTop=copy.style.paddingBottom=0;copy.style.paddingRight=12*S;scroll.Add(copy);
+                Action fit=()=>{float width=scroll.contentViewport.resolvedStyle.width;if(width<2)return;float height=Mathf.Ceil(copy.MeasureTextSize(copy.text,Mathf.Max(1,width-12*S),VisualElement.MeasureMode.Exactly,0,VisualElement.MeasureMode.Undefined).y)+4*S;copy.style.height=height;scroll.contentContainer.style.height=height;};
+                scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_=>fit());scroll.schedule.Execute(fit);
+                SweetText(_sweetModalBody,"modal-reading-hint","滚动阅读全文  ·  Esc 返回",30,507,630,20,11,false).style.color=Rgb(142,136,166);
             }
         }
         void SweetModalPoll(VisualElement modal)
@@ -326,6 +340,15 @@ namespace Xiaoqi.UI2
         }
         internal static void SweetReviewDecor(bool visible){if(_i?._sweetLayer!=null)_i._sweetLayer.style.visibility=visible?Visibility.Visible:Visibility.Hidden;}
         internal static bool SweetReviewModal() => _i?._panel.Q("xq-photo-modal")!=null;
+        internal static bool SweetReviewLongText(string entry,string body)
+        {
+            if(_i==null)return false;var quote=_i._sweetQuote;var diary=_i._sweetDiary;
+            try{_i._sweetQuote=_i._sweetDiary=body;return SweetReviewAction(entry);}
+            finally{_i._sweetQuote=quote;_i._sweetDiary=diary;}
+        }
+        internal static void SweetReviewCloseModal(){DismissPhotoOverlay();}
+        internal static VisualElement SweetReviewModalBody()=>_i?._sweetModalBody;
+        internal static bool SweetReviewSettingsSurface()=>_i?._sweetSurface?.image==_i?.SweetTexture("preferences-surface")&&_i?._sweetLayer?.resolvedStyle.visibility==Visibility.Hidden;
         internal static bool SweetReviewHistory(bool start=false)
         {
             if(_i==null)return false;

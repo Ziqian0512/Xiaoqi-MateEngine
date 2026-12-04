@@ -1,12 +1,12 @@
 # Xiaoqi-MateEngine (`xiaoqi/p2-agy4`) 多 Agent 协作状态板
 
-> 最后更新：2026-12-03
+> 最后更新：2026-12-04
 > 仓库：`https://github.com/Ziqian0512/Xiaoqi-MateEngine.git`
 > 协作主开发分支：**`xiaoqi/p2-agy4`**（对应本地 `E:\dsh-pet-projects\Xiaoqi-ME-p2`）
 
 ---
 
-> 当前形象插画、工作台手账式设置与窗口适配见第 13 节；本机日用模型与回退登记见第 12 节。桌宠三条对话的历史交付见第 11 节，近景第七稿布局见第 10 节。旧构建哈希不代表当前日用包。
+> 当前手账全文、设置共用网格底版与工作台跨屏拖动修复见第 14 节；形象插画见第 13 节，日用模型与回退见第 12 节。旧构建哈希不代表当前日用包。
 
 ## 1. 已完成（Current State，2026-11-19 获批 V4 落地）
 - 三形态沿用成熟的模式切换、现有 3D 模型与表情链路；新增统一的柔白紫烘焙材质 `XqMoonSurface`。桌宠气泡/胶囊同步材质，近景与工作台采用获批布局。没有启用原生桌面背景模糊。
@@ -170,3 +170,12 @@ Git 登记范围仅本状态板；不包含工作树中其他任务未提交的�
 - Windows 本机构建：`XqIdentityRefreshBuild.VerifyAndBuild -> XiaoqiBuild.Win64` 退出 0，既有 7 项用量、36 项行为检查通过，日志 `E:/dsh-pet-projects/logs/client-identity-release-build-20261203.log`。原有本地化/SteamDRM/Steam 初始化警告未扩展处理。
 - Windows 本地安装：已 robocopy `/E` 同步 Tonight，退出码 3，排除模型、个人配置和缓存；Build/Tonight 的 Assembly-CSharp.dll 均为 `f9f9ab46f7ab0d72da129304203fb40cd9e69bdd56b33de9bb924061d149c9d4`。个人配置与第 12 节 Kirameki 原裙模型的 SHA-256 前后相同。已从 Tonight 启动工作台，加载日志为 `E:/dsh-pet-projects/logs/client-identity-installed-startup-20261203.log`。程序备份在 `.client-refresh-20261203/before-package`，原模型仍原地保留。
 - Git：仅纳入本轮相对于接手时工作树的 UI/资源/窗口增量，原有未提交衣装与模型功能保持。安装二进制包含完整现有工作树，不将其他任务变化归为本次提交。线上部署：无；Brain/QQ 接口无变更。高抬腿裙摆穿腿仍归衣装任务，本轮没有修改 VRM 或动作。
+
+## 14. 2026-12-04 手账全文、设置共用底版与跨屏拖动
+
+- 修复“她留下的话”“一页手账”及手账左页共用全文弹层：只裁剪矩形正文视口，按实际宽度测量完整文本高度，固定标题、关闭按钮与页脚，长句换行、全文可滚到底部，不再从面板下方漏出，也不以省略号代替正文。
+- 设置移除第 13 节额外浅紫底层和白色大书页，复用前三页同源的蓝粉网格、渐变、侧栏、页头。打开设置只暂隐展示内容，关闭还原原页；齿轮高亮，不让原页面导航保持错误选中。无新增底版设计或图片生成；空内容壳由原 Source/preview.html 的相同 CSS 确定性导出。
+- 工作台跨屏拖动改用桌面绝对坐标与鼠标捕获，越过显示器边界后适配目标工作区，保留抓取点继续移动；松开或切形态释放捕获。屏内安全边距保留，不再把拖动锁在来源显示器。顶部/空白处用于拖动，控件与正文用于自身交互。
+- 正式 Windows Player 的 46 项回归通过，见 [journal-layout-verification.json](Assets/Xiaoqi/Editor/IdentityRefresh/journal-layout-verification.json)：三入口 2082 字符长文、2253px 末端滚动、四组设置透明底层与返回、鼠标捕获/释放、两块真实显示器的工作区原点/尺寸、继续移动、全屏相机和返回原屏。副屏原点 `(-1920,-680)`，覆盖负坐标与上下错位排列。程序内驱动共享拖动/滚动路径，不冒充物理鼠标手感或所有 DPI 组合。
+- Windows 构建与安装、原生截图、SHA-256、复现命令见 [JOURNAL-LAYOUT-20261204.md](Assets/Xiaoqi/Editor/IdentityRefresh/JOURNAL-LAYOUT-20261204.md)。正式构建调用 XiaoqiBuild.Win64，既有 7 项用量与 36 项行为检查通过；robocopy `/E` 同步 Tonight，排除模型、配置和缓存，个人配置与 Kirameki 原裙 VRM 前后指纹相同。
+- Git 仅纳入本轮修复及原工作树已有但尚未提交的两行必要设置入口接线，保证检出后 tools 进入工作台内偏好页。其余未提交模型/衣装功能保持，二进制仍基于完整现有工作树。没有线上部署或 Brain/QQ 接口变更。多种 DPI/实际鼠标手感继续日用体验；原有衣装穿模、Steam/本地化警告没有扩展处理。

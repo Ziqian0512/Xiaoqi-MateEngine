@@ -19,7 +19,6 @@ namespace Xiaoqi.UI2
         static Label _title,_subtitle,_diagnostics,_voiceRule;
         static Image _pagePortrait;
         static Label _pageCaption;
-        static VisualElement _pageBackground;
         static readonly Dictionary<VisualElement,Action> Actions=new Dictionary<VisualElement,Action>();
         sealed class Drag { public VisualElement element; public Action<float> apply; public Action save; }
         static readonly List<Drag> Drags=new List<Drag>();
@@ -45,7 +44,8 @@ namespace Xiaoqi.UI2
         // Existing integration callers still use the old six-category indexes.
         public static void OpenPage(int legacy){OpenSection(legacy==1?0:legacy==3?1:legacy==0||legacy==2?2:3);if(legacy==5)ShowSub("about");}
         public static void Open(){OpenSection(_page);}
-        public static void CloseIfOpen(){OpenNow=false;if(_host!=null)_host.style.display=DisplayStyle.None;_pressed=null;_drag=null;}
+        internal static void OpenMaintenance() => OpenSection(3);
+        public static void CloseIfOpen(){if(OpenNow&&Embedded)XqBenchPanel.SweetSettingsSurface(false);OpenNow=false;if(_host!=null)_host.style.display=DisplayStyle.None;_pressed=null;_drag=null;}
         static void OpenSection(int page)
         {
             if(Cfg==null)return;
@@ -62,7 +62,6 @@ namespace Xiaoqi.UI2
             _host=new VisualElement{name="xq-care-settings",pickingMode=PickingMode.Ignore};_host.style.position=Position.Absolute;_host.style.left=_host.style.top=_host.style.right=_host.style.bottom=0;doc.rootVisualElement.Add(_host);
             _u=XqPanelXf.UnitsPerPx(doc.rootVisualElement.panel);
             if(Application.platform==RuntimePlatform.WindowsPlayer)_host.style.unityFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei"},14);
-            _pageBackground=Node(_host,"care-page-background");_pageBackground.style.backgroundColor=new Color(.988f,.980f,.996f,1);
             _card=Node(_host,"care-panel");_card.pickingMode=PickingMode.Position;_card.style.backgroundColor=new Color(.988f,.980f,.996f,1);XqVoiceOverlay.Radius(_card,22*_u);Border(_card,Line,1);
             _side=Node(_card,"care-sidebar");_side.style.backgroundColor=new Color(.94f,.92f,.96f);XqVoiceOverlay.Radius(_side,20*_u);
             _header=Node(_card,"care-header");_footer=Node(_card,"care-footer");
@@ -258,12 +257,12 @@ namespace Xiaoqi.UI2
             float w,h;
             if(Embedded&&XqBenchPanel.SettingsRegion(out var container,out var area))
             {
-                _pageBackground.style.display=DisplayStyle.Flex;_pageBackground.style.left=area.x;_pageBackground.style.top=area.y;_pageBackground.style.right=_pageBackground.style.bottom=0;
+                XqBenchPanel.SweetSettingsSurface(true);_card.style.backgroundColor=Color.clear;
                 w=area.width/_u;h=area.height/_u;_card.style.left=area.x;_card.style.top=area.y;_card.style.width=area.width;_card.style.height=area.height;Border(_card,Line,0);XqVoiceOverlay.Radius(_card,0);
             }
             else
             {
-                _pageBackground.style.display=DisplayStyle.None;
+                _card.style.backgroundColor=new Color(.988f,.980f,.996f,1);
                 var body=XqBodyAnchor.Stable();var wa=XqMonitor.WorkArea(body.center);var lt=XqPanelXf.FromScreen(p,new Vector2(wa.xMin,wa.yMax));var rb=XqPanelXf.FromScreen(p,new Vector2(wa.xMax,wa.yMin));
                 w=Mathf.Min(576,(rb.x-lt.x)/_u-24);h=Mathf.Min(566,(rb.y-lt.y)/_u-24);_card.style.left=(lt.x+rb.x-w*_u)/2;_card.style.top=(lt.y+rb.y-h*_u)/2;_card.style.width=w*_u;_card.style.height=h*_u;Border(_card,Line,1);XqVoiceOverlay.Radius(_card,22*_u);
             }

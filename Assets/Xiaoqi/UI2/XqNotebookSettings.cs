@@ -14,12 +14,10 @@ namespace Xiaoqi.UI2
         sealed class NotebookPaper : VisualElement
         {
             public float Unit=1;
-            public NotebookPaper(){pickingMode=PickingMode.Ignore;style.position=Position.Absolute;style.backgroundColor=new Color(1,.996f,.980f);generateVisualContent+=Draw;}
+            public NotebookPaper(){pickingMode=PickingMode.Ignore;style.position=Position.Absolute;style.backgroundColor=Color.clear;generateVisualContent+=Draw;}
             void Draw(MeshGenerationContext context)
             {
                 var p=context.painter2D;float w=contentRect.width,h=contentRect.height;
-                p.strokeColor=new Color(.77f,.81f,.91f,.22f);p.lineWidth=.65f*Unit;
-                for(float y=32*Unit;y<h;y+=28*Unit){p.BeginPath();p.MoveTo(new Vector2(20*Unit,y));p.LineTo(new Vector2(w-20*Unit,y));p.Stroke();}
                 p.strokeColor=new Color(.68f,.68f,.80f,.15f);p.lineWidth=2*Unit;p.BeginPath();p.MoveTo(new Vector2(w/2,18*Unit));p.LineTo(new Vector2(w/2,h-18*Unit));p.Stroke();
             }
         }
