@@ -54,8 +54,8 @@ namespace Xiaoqi.UI2
                 }
                 Check(name+"-navFromSettings",XqBenchPanel.SweetReviewAction("nav-journal"));yield return new WaitForSecondsRealtime(.5f);Check(name+"-navClosedSettings",!XqSettingsPanel.OpenNow&&XqBenchPanel.SweetReviewAtPage(1));yield return Capture(name+"-journal");
                 XqBenchPanel.SweetReviewAction("nav-memory");yield return new WaitForSecondsRealtime(.3f);yield return Capture(name+"-memory");
-                var original=XqBenchPanel.ReviewStage();XqBenchPanel.ReviewDrag(new Vector2(90,-45));yield return new WaitForSecondsRealtime(.3f);var moved=XqBenchPanel.ReviewStage();
-                Check(name+"-dragMoved",Vector2.Distance(original.position,moved.position)>10*u);Check(name+"-dragContained",moved.xMin>=0&&moved.yMin>=0&&moved.xMax<=Screen.width*u+1&&moved.yMax<=Screen.height*u+1);yield return Capture(name+"-dragged");
+                var original=XqExpandedWindow.ClientBounds;XqBenchPanel.ReviewDrag(new Vector2(90,-45));yield return new WaitForSecondsRealtime(.3f);var moved=XqBenchPanel.ReviewStage();
+                Check(name+"-dragMoved",Vector2.Distance(original.position,XqExpandedWindow.ClientBounds.position)>10);Check(name+"-dragContained",moved.xMin>=-1&&moved.yMin>=-1&&moved.xMax<=Screen.width*u+1&&moved.yMax<=Screen.height*u+1);yield return Capture(name+"-dragged");
                 yield return Switch(XqView.Pet);var restored=XqExpandedWindow.Review();_report[name+"-restored"]=restored;Check(name+"-petPositionRestored",JToken.DeepEquals(before["window"],restored["window"]));
             }
             XqExpandedWindow.ReviewMove(0,0);yield return Switch(XqView.Bench);XqBenchPanel.SweetReviewAction("nav-now");yield return new WaitForSecondsRealtime(.3f);yield return Capture("now");

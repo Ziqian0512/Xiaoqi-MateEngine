@@ -98,6 +98,7 @@ namespace Xiaoqi.UI2
 
         static void MonitorDims(out float w, out float h)
         {
+            if(XqExpandedWindow.FloatingBench){var client=XqExpandedWindow.ClientBounds;w=client.width>1?client.width:Mathf.Max(1,Screen.width);h=client.height>1?client.height:Mathf.Max(1,Screen.height);return;}
             if(XqExpandedWindow.Expanded){var work=XqExpandedWindow.DisplayWork;w=work.width;h=work.height;return;}
             w = Screen.width; h = Screen.height;
             bool full = XqCloseCamera.IsActive && Screen.width >= 1000 && Screen.height >= 600;
@@ -115,6 +116,7 @@ namespace Xiaoqi.UI2
 
         static float PanelPx(float W, float H)
         {
+            if(SweetEnabled&&XqExpandedWindow.FloatingBench)return Mathf.Min(H,W*810/1440);
             if (SweetEnabled) return Mathf.Min(810f, H * .90f, W * .94f * 810f / 1440f);
             if (CampusPreview) return Mathf.Min(810f, H * .90f, W * .94f * PanH / StageW);
             float ph = 0.76f * H;
@@ -132,8 +134,8 @@ namespace Xiaoqi.UI2
             g.stageW = StageW * g.k;
             float l0 = _sx >= 0f ? _sx : (g.a - g.stageW) * 0.5f;
             float t0 = _sy >= 0f ? _sy : (1f - g.ph) * 0.5f;
-            g.stageL = Mathf.Clamp(l0, 0.02f, Mathf.Max(0.02f, g.a - g.stageW - 0.02f));
-            g.stageT = Mathf.Clamp(t0, 0.03f, Mathf.Max(0.03f, 1f - g.ph - 0.04f));
+            g.stageL = XqExpandedWindow.FloatingBench?(g.a-g.stageW)/2:Mathf.Clamp(l0, 0.02f, Mathf.Max(0.02f, g.a - g.stageW - 0.02f));
+            g.stageT = XqExpandedWindow.FloatingBench?(1-g.ph)/2:Mathf.Clamp(t0, 0.03f, Mathf.Max(0.03f, 1f - g.ph - 0.04f));
             g.charCenterX = g.stageL + (RailW + Gap + LeftW + CharW * 0.5f) * g.k;
             return g;
         }
@@ -203,6 +205,7 @@ namespace Xiaoqi.UI2
         void ShowSelf()
         {
             _sx=_sy=-1f;
+            if(SweetEnabled)XqExpandedWindow.EnterBenchWindow();
             EnsureBuilt();
             if (_host == null) return;
             _shown = true; _exitT = -1f; _t = 0f; _bdrag = false; _toastT = -1f; _pressedEl = null;
@@ -269,6 +272,7 @@ namespace Xiaoqi.UI2
             ApplyStagePos();
             _built = true;
             bool rb = _everBuilt; _everBuilt = true;
+            if(_shown){_host.style.display=DisplayStyle.Flex;_host.visible=true;RenderPage();XqSettingsPanel.ReattachBench();}
             Debug.Log("XQ_BENCH built(rebuild=" + (rb ? "y" : "n") + ") k=" + _k.ToString("0.000") + " panelPx=" + px.ToString("0") + " monitor=" + W.ToString("0") + "x" + H.ToString("0"));
         }
 
@@ -517,6 +521,7 @@ namespace Xiaoqi.UI2
         void Tick()
         {
             if (_host == null || _host.panel == null) return;
+            if(_shown&&XqExpandedWindow.FloatingBench)EnsureBuilt();
             float dt = Time.unscaledDeltaTime;
             if (_shown) _t += dt;
             else if (_exitT >= 0f)
@@ -555,8 +560,9 @@ namespace Xiaoqi.UI2
                 op = Mathf.Clamp01(_t / 0.25f); sc = 0.93f + 0.07f * p; ty = (1f - p) * 20f * k;
             }
             _stage.style.opacity = op;
+            if(XqExpandedWindow.FloatingBench){sc=Mathf.Min(1,sc);ty=0;}
             _stage.style.scale = new Scale(new Vector3(sc, sc, 1f));
-            _stage.style.translate = new Translate(-_pxS * 6f * k, ty - (-_pyS) * 4f * k, 0f);
+            _stage.style.translate = XqExpandedWindow.FloatingBench?new Translate(0,0,0):new Translate(-_pxS * 6f * k, ty - (-_pyS) * 4f * k, 0f);
 
             Color acc, accDeep, glassBg, railBg, trackBg;
             ThemePalette(out acc, out accDeep, out glassBg, out railBg, out trackBg);
@@ -677,7 +683,7 @@ namespace Xiaoqi.UI2
                 {
                     _bdrag = true; _bdragMoved = false;
                     XqExpandedWindow.CaptureDrag(true);XqExpandedWindow.DesktopPointer(out _bdragDesktop);
-                    var panelPoint=XqPanelXf.FromScreen(_host.panel,Input.mousePosition);var bounds=_stage.worldBound;_bdragGrab=new Vector2(Mathf.Clamp01((panelPoint.x-bounds.x)/bounds.width),Mathf.Clamp01((panelPoint.y-bounds.y)/bounds.height));
+                    _bdragClientOrigin=XqExpandedWindow.FloatingBench?XqExpandedWindow.ClientBounds.position:Vector2.zero;
                     float h = Mathf.Max(1f, Screen.height);
                     _bdragMouse = new Vector2(Input.mousePosition.x / h, 1f - Input.mousePosition.y / h);
                     float w0, h0; MonitorDims(out w0, out h0); var geometry = GeoOf(w0, h0);
@@ -686,10 +692,10 @@ namespace Xiaoqi.UI2
             }
             if (_bdrag && held)
             {
-                if(XqExpandedWindow.Expanded&&XqExpandedWindow.DesktopPointer(out var desktop))
+                if(XqExpandedWindow.FloatingBench&&XqExpandedWindow.DesktopPointer(out var desktop))
                 {
                     if(Vector2.Distance(desktop,_bdragDesktop)>4)_bdragMoved=true;
-                    if(_bdragMoved)MoveStageAtDesktop(desktop,_bdragGrab);
+                    if(_bdragMoved)XqExpandedWindow.DragBench(_bdragClientOrigin,_bdragDesktop,desktop);
                 }
                 else
                 {
@@ -719,12 +725,11 @@ namespace Xiaoqi.UI2
         {
             _sx=position.x;_sy=position.y;float w,h;MonitorDims(out w,out h);var geometry=GeoOf(w,h);_sx=geometry.stageL;_sy=geometry.stageT;ApplyStagePos();
         }
-        Vector2 _bdragDesktop,_bdragGrab;
+        Vector2 _bdragDesktop,_bdragClientOrigin;
         void MoveStageAtDesktop(Vector2 desktop,Vector2 grab)
         {
-            XqExpandedWindow.FollowDragDisplay(desktop);var work=XqExpandedWindow.DisplayWork;if(work.height<1)return;
-            var geometry=GeoOf(work.width,work.height);var local=desktop-work.position;
-            MoveStage(local/work.height-new Vector2(grab.x*geometry.stageW,grab.y*geometry.ph));
+            if(!XqExpandedWindow.FloatingBench)return;var client=XqExpandedWindow.ClientBounds;
+            XqExpandedWindow.DragBench(client.position,client.position+Vector2.Scale(client.size,grab),desktop);
         }
         internal static void ReviewDragDesktop(Vector2 desktop,Vector2 grab){_i?.MoveStageAtDesktop(desktop,grab);}
         internal static bool SettingsRegion(out VisualElement parent,out Rect area)
@@ -733,7 +738,8 @@ namespace Xiaoqi.UI2
             float s=_i.S;area=new Rect(110*s,96*s,1310*s,682*s);return true;
         }
         internal static Rect ReviewStage()=>_i?._stage?.worldBound??default(Rect);
-        internal static void ReviewDrag(Vector2 pixels){if(_i==null)return;float w,h;MonitorDims(out w,out h);var g=GeoOf(w,h);_i.MoveStage(new Vector2(g.stageL,g.stageT)+pixels/h);}
+        internal static bool ReviewVisible()=>_i?._host?.panel!=null&&_i._host.resolvedStyle.display==DisplayStyle.Flex&&_i._host.visible;
+        internal static void ReviewDrag(Vector2 pixels){if(_i==null)return;if(XqExpandedWindow.FloatingBench){XqExpandedWindow.MoveBenchClient(XqExpandedWindow.ClientBounds.position+pixels);return;}float w,h;MonitorDims(out w,out h);var g=GeoOf(w,h);_i.MoveStage(new Vector2(g.stageL,g.stageT)+pixels/h);}
 
         // ---------------- 辅助 ----------------
         static void Abs(VisualElement el, float l, float t, float w, float h)

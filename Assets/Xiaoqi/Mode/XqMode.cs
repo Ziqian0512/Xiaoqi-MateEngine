@@ -107,6 +107,7 @@ namespace Xiaoqi.Mode
                     Xiaoqi.UI2.XqBenchPanel.Hide();
                     if (to == XqView.Close)
                     {
+                        XqExpandedWindow.ExpandCloseWindow();
                         XqCloseCamera.Retarget(false, 0f, 0f, 0f);
                         yield return new WaitForSecondsRealtime(0.5f);
                     }

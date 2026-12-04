@@ -1,0 +1,313 @@
+{
+  "floating-native-window": true,
+  "entryWindow": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      -1680,
+      -569,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      -1680,
+      -569,
+      1440,
+      810
+    ]
+  },
+  "letter-entry": true,
+  "letter-fullText": true,
+  "letter-viewportClipped": true,
+  "letter-viewportInside": true,
+  "letter-wrappedWidth": true,
+  "letter-scrollable": true,
+  "letter-bottomReached": true,
+  "letter-footerSeparate": true,
+  "letter-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "portrait-entry": true,
+  "portrait-fullText": true,
+  "portrait-viewportClipped": true,
+  "portrait-viewportInside": true,
+  "portrait-wrappedWidth": true,
+  "portrait-scrollable": true,
+  "portrait-bottomReached": true,
+  "portrait-footerSeparate": true,
+  "portrait-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "diary-entry": true,
+  "diary-fullText": true,
+  "diary-viewportClipped": true,
+  "diary-viewportInside": true,
+  "diary-wrappedWidth": true,
+  "diary-scrollable": true,
+  "diary-bottomReached": true,
+  "diary-footerSeparate": true,
+  "diary-geometry": {
+    "characters": 2082,
+    "scrollRange": 2253.0,
+    "bottomOffset": 2253.0,
+    "viewportHeight": 410.0
+  },
+  "settings-entry": true,
+  "settings-tab-0": true,
+  "settings-transparent-0": true,
+  "settings-tab-1": true,
+  "settings-transparent-1": true,
+  "settings-tab-2": true,
+  "settings-transparent-2": true,
+  "settings-tab-3": true,
+  "settings-transparent-3": true,
+  "resize-visible": true,
+  "resize-keeps-settings": true,
+  "resize-restore-visible": true,
+  "settings-return": true,
+  "display-restored": true,
+  "drag-capture": true,
+  "drag-release": true,
+  "displayCount": 2,
+  "display-0": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      202,
+      59,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      202,
+      59,
+      1440,
+      810
+    ]
+  },
+  "display-0-origin": true,
+  "display-0-size": true,
+  "display-0-continues": true,
+  "display-0-camera": true,
+  "display-1": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      -1718,
+      -621,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      -1718,
+      -621,
+      1440,
+      810
+    ]
+  },
+  "display-1-origin": true,
+  "display-1-size": true,
+  "display-1-continues": true,
+  "display-1-camera": true,
+  "arbitrary-0-origin": true,
+  "arbitrary-0-size": true,
+  "arbitrary-0": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      2160,
+      60,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      2160,
+      60,
+      1440,
+      810
+    ]
+  },
+  "arbitrary-1-origin": true,
+  "arbitrary-1-size": true,
+  "arbitrary-1": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      4080,
+      60,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      4080,
+      60,
+      1440,
+      810
+    ]
+  },
+  "arbitrary-2-origin": true,
+  "arbitrary-2-size": true,
+  "arbitrary-2": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      -2400,
+      60,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      -2400,
+      60,
+      1440,
+      810
+    ]
+  },
+  "arbitrary-3-origin": true,
+  "arbitrary-3-size": true,
+  "arbitrary-3": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      120,
+      -1280,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      120,
+      -1280,
+      1440,
+      810
+    ]
+  },
+  "arbitrary-4-origin": true,
+  "arbitrary-4-size": true,
+  "arbitrary-4": {
+    "expanded": true,
+    "floatingBench": true,
+    "savedWindow": [
+      -1919,
+      -649,
+      1918,
+      1032
+    ],
+    "client": [
+      120,
+      1272,
+      1440,
+      810
+    ],
+    "work": [
+      -1920,
+      -680,
+      1920,
+      1032
+    ],
+    "window": [
+      120,
+      1272,
+      1440,
+      810
+    ]
+  },
+  "straddle-position": true,
+  "straddle-two-real-displays": true,
+  "seam-one-pixel": true,
+  "seam-no-resize": true,
+  "window-return": true,
+  "close-restores-screen-policy": true,
+  "pet-restores-original-window": true,
+  "bench-reenters-floating": true,
+  "checks": 67
+}

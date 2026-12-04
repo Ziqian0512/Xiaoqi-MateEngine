@@ -321,5 +321,10 @@ namespace Xiaoqi.UI2
         internal static void ReviewOpen(int page,string sub="",bool advanced=false){OpenSection(page);if(sub!="")ShowSub(sub);if(advanced){_advanced=true;Render();}}
         internal static void ReviewScrollBottom(){_body.verticalScroller.value=_body.verticalScroller.highValue;}
         internal static string ReviewParent()=>_host?.parent?.name;
+        internal static void ReattachBench()
+        {
+            if(!OpenNow||!Embedded||_host==null)return;
+            if(XqBenchPanel.SettingsRegion(out var parent,out var area)){parent.Add(_host);_u=XqPanelXf.UnitsPerPx(parent.panel);Render();Place();}
+        }
     }
 }
